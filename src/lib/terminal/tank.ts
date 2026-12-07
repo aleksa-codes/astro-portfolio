@@ -33,7 +33,6 @@ export function runTank(gc: GameCtx): Promise<void> {
     const cellX = (c: number) => c * charW
     const baseline = (r: number) => r * fontH + fontH * 0.82
 
-    // Seaweed stalks rooted on the gravel
     interface Weed {
       x: number
       h: number
@@ -208,7 +207,6 @@ export function runTank(gc: GameCtx): Promise<void> {
       const scared = t < scareUntil
       const mult = scared ? 2.6 : 1
 
-      // update fish
       for (const f of fish) {
         f.x += f.dir * f.speed * mult * dt
         // bounce at the walls and pick a fresh lane
@@ -220,7 +218,6 @@ export function runTank(gc: GameCtx): Promise<void> {
           f.baseY = 1.5 + Math.random() * (ROWS - 4)
         }
       }
-      // bubbles
       if (t - lastSpawn > 900 + Math.random() * 800) {
         spawnBubble()
         lastSpawn = t
@@ -238,7 +235,6 @@ export function runTank(gc: GameCtx): Promise<void> {
         else if (j.x > COLS - 5) j.dir = -1
       }
 
-      // draw
       ctx.fillStyle = "#040705"
       ctx.fillRect(0, 0, rect.width, rect.height)
       ctx.font = FONT
@@ -253,7 +249,6 @@ export function runTank(gc: GameCtx): Promise<void> {
         ctx.fillText(ch, cellX(i), baseline(0))
       }
 
-      // gravel floor
       ctx.fillStyle = "#4b5563"
       const gravel = ".,·,~,.,·,"
       for (let i = 0; i < COLS; i++) {
@@ -267,7 +262,6 @@ export function runTank(gc: GameCtx): Promise<void> {
         ctx.fillText("#####", cellX(rx), baseline(BOTTOM))
       }
 
-      // seaweed sway
       ctx.fillStyle = "#22c55e"
       for (const w of weeds) {
         const sway = Math.sin(runT * 0.0018 + w.phase)
@@ -302,7 +296,6 @@ export function runTank(gc: GameCtx): Promise<void> {
         ctx.fillText(flick ? "\\|/" : "/|\\", x + charW, baseline(row + 1))
       }
 
-      // fish
       for (const f of fish) {
         const yy = f.baseY + Math.sin(runT * 0.0025 + f.bobPhase) * f.bobAmp
         const row = Math.max(1, Math.min(ROWS - 1, Math.round(yy)))

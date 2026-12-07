@@ -30,7 +30,6 @@ export const { getStaticPaths, GET } = await OGImageRoute({
       description:
         "Have a project in mind or want to collaborate? Reach out for freelance work, partnership inquiries, or general questions — I'd love to hear from you.",
     },
-    // Blog posts
     ...Object.fromEntries(
       blogPosts.map((post) => [
         `blog/${post.id}`,

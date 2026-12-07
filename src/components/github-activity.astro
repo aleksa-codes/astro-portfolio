@@ -163,7 +163,6 @@ try {
       )
       if (!res.ok) throw new Error()
       const { contributions } = await res.json()
-      // O(1) performance lookup
       const contribMap = new Map<string, number>(
         contributions.map((c: any) => [c.date, c.count])
       )
@@ -321,7 +320,6 @@ try {
         }
       }
 
-      // Tooltip Delegation Logic
       let tooltip = document.getElementById("gh-tooltip")
       if (!tooltip) {
         document.body.insertAdjacentHTML(

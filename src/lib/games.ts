@@ -16,9 +16,7 @@ export interface Game {
   slug: string
   title: string
   description: string
-  /** AI model that wrote the game */
   model: string
-  /** Prompt used to generate it */
   prompt: string
   /** Path to the single-file game inside public/arcade/ */
   file: string

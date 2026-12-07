@@ -288,7 +288,6 @@ export function runHack(gc: GameCtx): Promise<void> {
       ctx.textAlign = "left"
       ctx.textBaseline = "alphabetic"
 
-      // Progress readout across the top
       const barW = Math.floor(COLS * 0.55)
       const filled = Math.round((progress / 100) * barW)
       const bar = `[${"=".repeat(filled)}${"-".repeat(Math.max(0, barW - filled))}]`
@@ -319,7 +318,6 @@ export function runHack(gc: GameCtx): Promise<void> {
         return
       }
 
-      // Scrolling log (latest at the bottom) ending in the live line
       const visible = [
         ...log,
         { text: live.target.slice(0, offset), color: live.color },
@@ -332,7 +330,6 @@ export function runHack(gc: GameCtx): Promise<void> {
         ctx.fillText(line, cellX(0), baseline(row))
       }
 
-      // Blinking cursor at the end of the live line
       if (Math.floor(runT / 450) % 2 === 0) {
         ctx.fillStyle = "#bbf7d0"
         ctx.fillText(

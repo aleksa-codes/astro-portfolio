@@ -15,7 +15,6 @@ const models = [...new Set(games.map((game) => game.model))]
   aria-labelledby="game-player-title"
 >
   <div class="flex h-dvh w-full flex-col p-0 sm:p-3">
-    <!-- Top bar -->
     <div class="flex shrink-0 items-center gap-3 border-b-0 border-border bg-card px-3 py-2 sm:rounded-t-2xl sm:border">
       <div class="flex min-w-0 flex-1 items-center gap-3">
         <Icon
@@ -65,7 +64,6 @@ const models = [...new Set(games.map((game) => game.model))]
       </div>
     </div>
 
-    <!-- Game frame -->
     <div
       id="game-player-frame"
       class="relative min-h-0 flex-1 overflow-hidden border-border bg-black sm:rounded-b-2xl sm:border"

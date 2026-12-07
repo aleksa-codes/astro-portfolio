@@ -37,13 +37,11 @@
     )
   }
 
-  // 1. Listen for theme toggles while the user is on the page
   new MutationObserver(updateGiscusTheme).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["class"],
   })
 
-  // 2. Listen for Giscus "ready" signal to set the initial theme on refresh
   window.addEventListener("message", (event) => {
     if (event.origin === "https://giscus.app" && event.data?.giscus) {
       updateGiscusTheme()

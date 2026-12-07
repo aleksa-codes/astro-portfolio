@@ -24,7 +24,6 @@ export function runSystem(gc: GameCtx): Promise<void> {
       : "tap to launch a comet — q to exit"
     term.appendChild(hint)
 
-    // ---- ASCII solar system ----
     const FONT = '700 13px "Geist Mono", monospace'
     ctx.font = FONT
     const charW = Math.max(7, Math.ceil(ctx.measureText("M").width))
@@ -186,7 +185,6 @@ export function runSystem(gc: GameCtx): Promise<void> {
         planetPhase[i] += PLANETS[i].speed * dt
       }
 
-      // deep-space backdrop
       ctx.fillStyle = "#05050f"
       ctx.fillRect(0, 0, rect.width, rect.height)
       ctx.font = FONT
@@ -210,7 +208,6 @@ export function runSystem(gc: GameCtx): Promise<void> {
         ctx.fillText(s.bright ? "+" : "·", cellX(s.x), baseline(s.y))
       }
 
-      // orbit rings
       ctx.fillStyle = "rgba(125, 211, 252, 0.22)"
       for (let o = 1; o <= ORBITS; o++) {
         const rx = (maxRx * o) / ORBITS
@@ -232,7 +229,6 @@ export function runSystem(gc: GameCtx): Promise<void> {
       ctx.fillText("~", cellX(CENTER_X - 1), baseline(CENTER_Y))
       ctx.fillText("~", cellX(CENTER_X + 1), baseline(CENTER_Y))
 
-      // planets with faint motion trails
       for (let i = 0; i < PLANETS.length; i++) {
         const p = PLANETS[i]
         const rx = (maxRx * p.o) / ORBITS

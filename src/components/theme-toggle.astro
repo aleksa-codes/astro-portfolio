@@ -22,17 +22,14 @@ import Tooltip from "@/components/ui/tooltip.astro"
 
     const doc = document.documentElement
 
-    // Disable transitions temporarily
     doc.classList.add("[&_*]:!transition-none")
 
-    // Toggle theme & save
     const isDark = doc.classList.toggle("dark")
     localStorage.setItem("theme", isDark ? "dark" : "light")
 
     // Force DOM repaint
     doc.offsetHeight
 
-    // Re-enable transitions
     requestAnimationFrame(() => doc.classList.remove("[&_*]:!transition-none"))
   })
 </script>

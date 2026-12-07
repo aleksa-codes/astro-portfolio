@@ -6,9 +6,7 @@ export interface TechInfo {
   url: string
 }
 
-// central list used by both the landing page and project cards
 export const techList: TechInfo[] = [
-  // Languages
   {
     name: "HTML",
     icon: "simple-icons:html5",
@@ -51,7 +49,6 @@ export const techList: TechInfo[] = [
     hover: "hover:shadow-[#F05138]/20",
     url: "https://www.swift.org/",
   },
-  // Frontend
   {
     name: "React",
     icon: "simple-icons:react",
@@ -136,7 +133,6 @@ export const techList: TechInfo[] = [
     hover: "dark:hover:shadow-white/10 hover:shadow-black/10",
     url: "https://tanstack.com/query/",
   },
-  // Apple Platforms
   {
     name: "macOS",
     icon: "simple-icons:macos",
@@ -165,7 +161,6 @@ export const techList: TechInfo[] = [
     hover: "hover:shadow-sky-400/20",
     url: "https://developer.apple.com/documentation/avfoundation",
   },
-  // Backend / Runtime
   {
     name: "Node.js",
     icon: "simple-icons:nodedotjs",
@@ -194,7 +189,6 @@ export const techList: TechInfo[] = [
     hover: "dark:hover:shadow-white/10 hover:shadow-black/10",
     url: "https://socket.io/",
   },
-  // Databases / ORM
   {
     name: "PostgreSQL",
     icon: "simple-icons:postgresql",
@@ -251,7 +245,6 @@ export const techList: TechInfo[] = [
     hover: "hover:shadow-[#21759B]/20",
     url: "https://wordpress.org/",
   },
-  // DevOps / Cloud
   {
     name: "Cloudflare",
     icon: "simple-icons:cloudflare",
@@ -287,7 +280,6 @@ export const techList: TechInfo[] = [
     hover: "dark:hover:shadow-white/10 hover:shadow-black/10",
     url: "https://vercel.com/",
   },
-  // AI
   {
     name: "Ollama",
     icon: "simple-icons:ollama",
@@ -316,7 +308,6 @@ export const techList: TechInfo[] = [
     hover: "hover:shadow-teal-500/20",
     url: "https://openai.com/api/",
   },
-  // Auth
   {
     name: "Better Auth",
     icon: "simple-icons:betterauth",
@@ -324,7 +315,6 @@ export const techList: TechInfo[] = [
     hover: "dark:hover:shadow-white/10 hover:shadow-black/10",
     url: "https://better-auth.com/",
   },
-  // Payments
   {
     name: "Polar.sh",
     icon: "iconoir:polar-sh",
@@ -332,7 +322,6 @@ export const techList: TechInfo[] = [
     hover: "hover:shadow-blue-500/20",
     url: "https://polar.sh/",
   },
-  // Tools
   {
     name: "GitHub",
     icon: "simple-icons:github",
@@ -375,7 +364,6 @@ export const techList: TechInfo[] = [
     hover: "dark:hover:shadow-white/10 hover:shadow-black/10",
     url: "https://opencode.ai/go?ref=M15S9JQF29",
   },
-  // Project card tags
   {
     name: "OpenAI",
     icon: "simple-icons:openai",
@@ -483,17 +471,14 @@ export const techList: TechInfo[] = [
   },
 ]
 
-// normalize a name for keying (lowercase + remove non-alphanumeric)
 function normalize(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]/g, "")
 }
 
-// convenience lookup by normalized name(s)
 export const techMap: Record<string, TechInfo> = techList.reduce(
   (map, tech) => {
     const key = normalize(tech.name)
     map[key] = tech
-    // also store the raw lowercase for easier debugging
     map[tech.name.toLowerCase()] = tech
     return map
   },
