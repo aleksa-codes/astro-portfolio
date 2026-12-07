@@ -11,6 +11,51 @@ const groq = createGroq({
 
 const model = groq("openai/gpt-oss-120b")
 
+// Best-effort per function instance. This stops rapid abuse without adding a
+// shared store, but it is not a hard global limit across instances.
+const RATE_LIMIT_MAX = 10
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000
+const rateLimits = new Map<string, { count: number; resetAt: number }>()
+
+function getClientKey(request: Request, clientAddress?: string) {
+  return (
+    request.headers.get("x-nf-client-connection-ip") ??
+    request.headers.get("cf-connecting-ip") ??
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    clientAddress ??
+    "unknown"
+  )
+}
+
+function checkRateLimit(key: string) {
+  const now = Date.now()
+
+  // Keep the map from growing forever on a long-lived instance.
+  if (rateLimits.size > 1000) {
+    for (const [mapKey, mapEntry] of rateLimits) {
+      if (mapEntry.resetAt <= now) rateLimits.delete(mapKey)
+    }
+  }
+
+  const entry = rateLimits.get(key)
+
+  if (!entry || entry.resetAt <= now) {
+    rateLimits.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS })
+    return { allowed: true, retryAfter: 0 }
+  }
+
+  if (entry.count >= RATE_LIMIT_MAX) {
+    return {
+      allowed: false,
+      retryAfter: Math.ceil((entry.resetAt - now) / 1000),
+    }
+  }
+
+  entry.count += 1
+
+  return { allowed: true, retryAfter: 0 }
+}
+
 const chatResponseSchema = z.object({
   response: z.string().describe("The main response text in markdown format"),
   followUpQuestions: z
@@ -21,8 +66,24 @@ const chatResponseSchema = z.object({
     ),
 })
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, clientAddress }) => {
   try {
+    const limit = checkRateLimit(getClientKey(request, clientAddress))
+    if (!limit.allowed) {
+      return new Response(
+        JSON.stringify({
+          error: "Too many messages. Please try again later.",
+        }),
+        {
+          status: 429,
+          headers: {
+            "Content-Type": "application/json",
+            "Retry-After": String(limit.retryAfter),
+          },
+        }
+      )
+    }
+
     const { messages }: { messages: ModelMessage[] } = await request.json()
 
     if (!messages || !Array.isArray(messages)) {
@@ -67,7 +128,7 @@ These days he focuses on web applications where performance, accessibility, and 
 - **Email:** hello@aleksa.codes
 - **GitHub:** https://github.com/aleksa-codes
 - **Discord:** https://discordapp.com/users/1078249969775038514
-- **Resume/CV:** https://aleksa.codes/Aleksa_Resume_2025.pdf
+- **Resume/CV:** https://aleksa.codes/Aleksa_Resume_2026.pdf
 - **Website:** https://aleksa.codes
 
 ---
@@ -143,11 +204,11 @@ A fast, modern NBA dashboard presenting live standings, in-depth team statistics
 ## Website Routes (aleksa.codes)
 
 - **/** — Home page: hero, about section, tech stack, featured projects
-- **/projects** — Full projects portfolio
-- **/arcade** — Small browser games written entirely by AI, playable in the page, each card showing the model and prompt behind it
-- **/blog** — Blog listing (paginated, 4 posts per page)
-- **/blog/[slug]** — Individual blog post with reading progress bar and comments
-- **/contact** — Contact page with form and direct links (email, Discord, GitHub)
+- **/projects/** — Full projects portfolio
+- **/arcade/** — Small browser games written entirely by AI, playable in the page, each card showing the model and prompt behind it
+- **/blog/** — Blog listing (paginated, 4 posts per page)
+- **/blog/[slug]/** — Individual blog post with reading progress bar and comments
+- **/contact/** — Contact page with form and direct links (email, Discord, GitHub)
 - **/rss.xml** — RSS feed for blog posts
 
 When users ask how to navigate the site or find something, direct them to the appropriate route above.
