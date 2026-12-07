@@ -14,7 +14,7 @@ interface Props {
 
 const { statusText, showStatus = true, class: className } = Astro.props
 
-const AVATAR_IMAGE_SIZE = 512
+const AVATAR_IMAGE_SIZE = 256
 
 const defaultAvatar = await getImage({
   src: AvatarDefault,
@@ -87,7 +87,6 @@ const summerAvatar = await getImage({
     const now = new Date()
     const month = now.getMonth() // 0-indexed: 0 = Jan, 11 = Dec
 
-    // Default Fallback
     let chosenSrc = avatarImg.dataset.avatarDefault
 
     // Halloween (October)
@@ -108,6 +107,5 @@ const summerAvatar = await getImage({
     }
   }
 
-  // Run on mount
   updateAvatarBasedOnSeason()
 </script>

@@ -30,10 +30,11 @@ const projectActionClass =
       src={project.image}
       alt={project.title}
       format="webp"
-      quality="high"
+      quality={80}
+      widths={[404, 640, 750, 828, 1080]}
       priority={priority}
       sizes="(min-width: 896px) 404px, (min-width: 768px) calc((100vw - 88px) / 2), calc(100vw - 48px)"
-      class="aspect-[4/3] w-full object-cover object-top"
+      class="aspect-4/3 w-full object-cover object-top"
     />
   </a>
 
