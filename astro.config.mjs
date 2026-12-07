@@ -12,32 +12,22 @@ const SITE = import.meta.env.PROD
   ? "https://aleksa.codes"
   : "http://localhost:3000"
 
-// https://astro.build/config
 export default defineConfig({
   site: SITE,
-  compressHTML: true,
   server: {
     port: 3000,
   },
+  compressHTML: true,
+  session: false,
   image: {
     // Generate srcset for all <Image> components so browsers download the right size.
-    // responsiveStyles is intentionally left false (default) — Tailwind 4 handles sizing.
+    // responsiveStyles is intentionally left false (default); Tailwind 4 handles sizing.
     layout: "constrained",
   },
-  // build: {
-  //   inlineStylesheets: 'always',
-  // },
-  session: false,
-  adapter: netlify({
-    imageCDN: false,
-  }),
   markdown: {
     processor: satteri({
       hastPlugins: [targetBlank(SITE)],
     }),
-  },
-  vite: {
-    plugins: [tailwindcss()],
   },
   integrations: [
     expressiveCode({
@@ -65,4 +55,10 @@ export default defineConfig({
       },
     }),
   ],
+  adapter: netlify({
+    imageCDN: false,
+  }),
+  vite: {
+    plugins: [tailwindcss()],
+  },
 })
