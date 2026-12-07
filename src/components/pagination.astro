@@ -12,7 +12,18 @@ interface Props {
 
 const { currentPage, lastPage, urlPrev, urlNext, basePath } = Astro.props
 
-// Generate page numbers to show
+const pageHref = (page: number) =>
+  page === 1 ? basePath : `${basePath}${page}/`
+
+const withTrailingSlash = (url?: string) => {
+  if (!url) return undefined
+  const path = url.replace(/\/+$/, "")
+  return path === "/blog" || path === "/blog/1" ? "/blog/" : `${path}/`
+}
+
+const prevHref = withTrailingSlash(urlPrev)
+const nextHref = withTrailingSlash(urlNext)
+
 const pages = []
 for (let i = 1; i <= lastPage; i++) {
   pages.push(i)
@@ -26,8 +37,8 @@ for (let i = 1; i <= lastPage; i++) {
   <Button
     variant="ghost"
     size="xl"
-    href={urlPrev === "/blog/1" ? "/blog" : urlPrev}
-    disabled={!urlPrev}
+    href={prevHref}
+    disabled={!prevHref}
     aria-label="Previous Page"
     class="h-11 justify-self-start gap-1.5 rounded-lg px-2 text-sm"
   >
@@ -38,7 +49,7 @@ for (let i = 1; i <= lastPage; i++) {
   <div class="flex items-center gap-1">
     {pages.map((page) => {
       const isCurrent = page === currentPage
-      const href = page === 1 ? basePath : `${basePath}/${page}`
+      const href = pageHref(page)
       return (
         <Button
           variant={isCurrent ? "default" : "ghost"}
@@ -57,8 +68,8 @@ for (let i = 1; i <= lastPage; i++) {
   <Button
     variant="ghost"
     size="xl"
-    href={urlNext}
-    disabled={!urlNext}
+    href={nextHref}
+    disabled={!nextHref}
     aria-label="Next Page"
     class="h-11 justify-self-end gap-1.5 rounded-lg px-2 text-sm"
   >
