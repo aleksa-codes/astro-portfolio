@@ -193,11 +193,6 @@ const interests = [
 </style>
 
 <script>
-  import { runMatrix } from "../lib/terminal/matrix"
-  import { runSnake } from "../lib/terminal/snake"
-  import { runSystem } from "../lib/terminal/system"
-  import { runTank } from "../lib/terminal/tank"
-  import { runHack } from "../lib/terminal/hack"
   const termEl = document.getElementById("whoami-term")
   const outputEl = document.getElementById("term-output")
   const inputEl = document.getElementById(
@@ -298,63 +293,73 @@ const interests = [
       const cmd = raw.trim().toLowerCase()
       if (!cmd || busy) return
       busy = true
-      const tooltip = document.getElementById("gh-tooltip")
-      if (tooltip) tooltip.style.opacity = "0"
-      promptLine(raw.trim())
-      if (cmd === "help") {
-        print(HELP_TEXT)
-      } else if (cmd === "whoami") {
-        output.innerHTML = ""
-        await runIntro()
-      } else if (cmd === "clear") {
-        output.innerHTML = ""
-      } else if (cmd === "matrix") {
-        if (reduced) {
-          print("wake up, neo...")
-          print("(matrix disabled with reduced motion)")
+
+      try {
+        const tooltip = document.getElementById("gh-tooltip")
+        if (tooltip) tooltip.style.opacity = "0"
+        promptLine(raw.trim())
+        if (cmd === "help") {
+          print(HELP_TEXT)
+        } else if (cmd === "whoami") {
+          output.innerHTML = ""
+          await runIntro()
+        } else if (cmd === "clear") {
+          output.innerHTML = ""
+        } else if (cmd === "matrix") {
+          if (reduced) {
+            print("wake up, neo...")
+            print("(matrix disabled with reduced motion)")
+          } else {
+            const { runMatrix } = await import("../lib/terminal/matrix")
+            await runMatrix({ term, input, render })
+            print("knock, knock.")
+          }
+        } else if (cmd === "snake") {
+          if (reduced) {
+            print("no snakes here")
+            print("(snake disabled with reduced motion)")
+          } else {
+            const { runSnake } = await import("../lib/terminal/snake")
+            await runSnake({ term, input, render })
+            print("hungry for more? type 'snake'")
+          }
+        } else if (cmd === "system") {
+          if (reduced) {
+            print("the planets hold still")
+            print("(system disabled with reduced motion)")
+          } else {
+            const { runSystem } = await import("../lib/terminal/system")
+            await runSystem({ term, input, render })
+            print("back on earth.")
+          }
+        } else if (cmd === "tank") {
+          if (reduced) {
+            print("the fish are shy")
+            print("(tank disabled with reduced motion)")
+          } else {
+            const { runTank } = await import("../lib/terminal/tank")
+            await runTank({ term, input, render })
+            print("glub.")
+          }
+        } else if (cmd === "hack") {
+          if (reduced) {
+            print("no hacking while you rest")
+            print("(hack disabled with reduced motion)")
+          } else {
+            const { runHack } = await import("../lib/terminal/hack")
+            await runHack({ term, input, render })
+            print("we're in.")
+          }
         } else {
-          await runMatrix({ term, input, render })
-          print("knock, knock.")
+          print(`command not found: ${cmd}. Try 'help'.`, "text-red-500/80")
         }
-      } else if (cmd === "snake") {
-        if (reduced) {
-          print("no snakes here")
-          print("(snake disabled with reduced motion)")
-        } else {
-          await runSnake({ term, input, render })
-          print("hungry for more? type 'snake'")
-        }
-      } else if (cmd === "system") {
-        if (reduced) {
-          print("the planets hold still")
-          print("(system disabled with reduced motion)")
-        } else {
-          await runSystem({ term, input, render })
-          print("back on earth.")
-        }
-      } else if (cmd === "tank") {
-        if (reduced) {
-          print("the fish are shy")
-          print("(tank disabled with reduced motion)")
-        } else {
-          await runTank({ term, input, render })
-          print("glub.")
-        }
-      } else if (cmd === "hack") {
-        if (reduced) {
-          print("no hacking while you rest")
-          print("(hack disabled with reduced motion)")
-        } else {
-          await runHack({ term, input, render })
-          print("we're in.")
-        }
-      } else {
-        print(`command not found: ${cmd} — try 'help'`, "text-red-500/80")
+      } catch {
+        print("That command could not load. Try again.", "text-red-500/80")
+      } finally {
+        busy = false
       }
-      busy = false
     }
 
-    // Command history, arrow keys like a real shell
     const history: string[] = []
     let histIdx = -1
 
@@ -388,7 +393,6 @@ const interests = [
     )
     render()
 
-    // Cursor only exists while the terminal is focused, like a real one
     if (cursorEl) {
       input.addEventListener("focus", () =>
         cursorEl.classList.add("blink-cursor")
