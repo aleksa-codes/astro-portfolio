@@ -16,8 +16,11 @@
     const colors = ["#ffffff", "#e0f7fa", "#b3e5fc", "#e3f2fd"]
     let interval: ReturnType<typeof setInterval> | null = null
     const R = Math.random
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let reduced = motionQuery.matches
 
     const start = () => {
+      if (reduced || localStorage.getItem("snowEffect") === "false") return
       if (interval) return
       interval = setInterval(() => {
         const el = document.createElement("div")
@@ -39,9 +42,18 @@
       container.innerHTML = ""
     }
 
-    localStorage.getItem("snowEffect") !== "false" && start()
+    start()
     window.addEventListener("snowEffectChange", ((e: CustomEvent) =>
       e.detail ? start() : stop()) as EventListener)
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop()
+      else start()
+    })
+    motionQuery.addEventListener("change", (event) => {
+      reduced = event.matches
+      if (reduced) stop()
+      else start()
+    })
   }
 
   document.readyState === "loading"

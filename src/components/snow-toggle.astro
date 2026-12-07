@@ -37,6 +37,7 @@ import Tooltip from "@/components/ui/tooltip.astro"
   const init = () => {
     const m = new Date().getMonth()
     if (m !== 11 && m !== 0) return
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
 
     const wrap = document.getElementById("snow-toggle-wrapper")
     const btn = document.getElementById("snow-toggle")
@@ -45,7 +46,11 @@ import Tooltip from "@/components/ui/tooltip.astro"
 
     if (!wrap || !btn || !onIcon || !offIcon) return
 
-    wrap.classList.replace("hidden", "flex")
+    if (!motionQuery.matches) wrap.classList.replace("hidden", "flex")
+    motionQuery.addEventListener("change", (event) => {
+      if (event.matches) wrap.classList.replace("flex", "hidden")
+      else wrap.classList.replace("hidden", "flex")
+    })
 
     let active = localStorage.getItem("snowEffect") !== "false"
 
