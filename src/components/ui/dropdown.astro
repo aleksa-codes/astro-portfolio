@@ -1,0 +1,166 @@
+---
+import Button from "@/components/ui/button.astro"
+import Tooltip from "@/components/ui/tooltip.astro"
+import { cn } from "@/lib/utils"
+
+interface Props {
+  id: string
+  label: string
+  tooltip?: string
+  triggerClass?: string
+  panelClass?: string
+}
+
+const { id, label, tooltip, triggerClass, panelClass } = Astro.props
+const triggerId = `${id}-trigger`
+const panelId = `${id}-panel`
+---
+
+<div id={id} class="relative" data-dropdown>
+  <Tooltip content={tooltip ?? label} side="bottom">
+    <Button
+      id={triggerId}
+      variant="ghost"
+      size="icon-xl"
+      aria-label={label}
+      aria-expanded="false"
+      aria-controls={panelId}
+      data-dropdown-trigger
+      class={triggerClass}
+    >
+      <slot name="trigger" />
+    </Button>
+  </Tooltip>
+  <div
+    id={panelId}
+    role="group"
+    aria-labelledby={triggerId}
+    data-dropdown-panel
+    hidden
+    inert
+    class={cn(
+      "absolute inset-e-0 top-full z-50 mt-3 w-52 origin-top-right rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg rtl:origin-top-left",
+      panelClass
+    )}
+  >
+    <slot />
+  </div>
+</div>
+
+<style>
+  [data-dropdown-panel] {
+    opacity: 0;
+    transition: opacity 120ms var(--ease-out-strong);
+  }
+
+  [data-dropdown-panel][data-open] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-dropdown-panel] {
+      transform: translateY(-4px) scale(0.98);
+      transition:
+        opacity 120ms var(--ease-out-strong),
+        transform 120ms var(--ease-out-strong);
+    }
+
+    [data-dropdown-panel][data-open] {
+      transform: none;
+      transition-duration: 160ms;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-dropdown]").forEach((root) => {
+    const trigger = root.querySelector<HTMLButtonElement>(
+      "[data-dropdown-trigger]"
+    )
+    const panel = root.querySelector<HTMLElement>("[data-dropdown-panel]")
+    if (!trigger || !panel) return
+
+    let open = false
+    let closeTimer: ReturnType<typeof setTimeout> | undefined
+
+    const focusFirst = () => {
+      const target =
+        panel.querySelector<HTMLElement>("input:checked") ??
+        panel.querySelector<HTMLElement>("input, button, a[href]")
+      target?.focus()
+    }
+
+    const show = (moveFocus = false) => {
+      if (open) return
+      open = true
+      clearTimeout(closeTimer)
+      panel.hidden = false
+      panel.removeAttribute("inert")
+      trigger.setAttribute("aria-expanded", "true")
+      if (moveFocus) focusFirst()
+      requestAnimationFrame(() => {
+        panel.dataset.open = "true"
+      })
+    }
+
+    const hide = (restoreFocus = false) => {
+      if (!open) return
+      open = false
+      trigger.setAttribute("aria-expanded", "false")
+      delete panel.dataset.open
+      panel.setAttribute("inert", "")
+      if (restoreFocus) trigger.focus()
+      closeTimer = setTimeout(() => {
+        panel.hidden = true
+      }, 140)
+    }
+
+    const queueHide = (restoreFocus = false) => {
+      requestAnimationFrame(() => hide(restoreFocus))
+    }
+
+    trigger.addEventListener("click", (event) => {
+      if (open) hide()
+      else show(event.detail === 0)
+    })
+
+    trigger.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowDown") return
+      event.preventDefault()
+      if (open) focusFirst()
+      else show(true)
+    })
+
+    root.addEventListener("click", (event) => {
+      const target = event.target as Element | null
+      if (target?.closest("[data-dropdown-close]")) queueHide(true)
+    })
+
+    root.addEventListener("dropdown-close", () => queueHide(true))
+
+    root.addEventListener("focusout", () => {
+      requestAnimationFrame(() => {
+        const active = document.activeElement
+        if (
+          open &&
+          active &&
+          active !== document.body &&
+          !root.contains(active)
+        ) {
+          hide()
+        }
+      })
+    })
+
+    document.addEventListener("pointerdown", (event) => {
+      if (open && !root.contains(event.target as Node)) hide()
+    })
+
+    document.addEventListener("keydown", (event) => {
+      if (open && event.key === "Escape") {
+        event.preventDefault()
+        hide(true)
+      }
+    })
+  })
+</script>

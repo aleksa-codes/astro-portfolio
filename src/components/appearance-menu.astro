@@ -1,0 +1,117 @@
+---
+import { Icon } from "astro-icon/components"
+import Dropdown from "@/components/ui/dropdown.astro"
+
+const rowClass =
+  "flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2.5 text-sm font-medium text-muted-foreground select-none hover:bg-muted has-[:checked]:bg-muted has-[:checked]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-inset"
+
+const checkClass =
+  "ml-auto size-4 opacity-0 peer-checked:opacity-100 motion-safe:transition-opacity motion-safe:duration-150"
+---
+
+<Dropdown id="appearance" label="Theme" triggerClass="text-muted-foreground">
+  <Icon
+    slot="trigger"
+    name="lucide:eclipse"
+    class="size-5"
+    aria-hidden="true"
+  />
+
+  <div class="space-y-0.5">
+    <div role="radiogroup" aria-label="Theme" class="space-y-0.5">
+      <label class={rowClass}>
+        <input type="radio" name="theme" value="light" class="peer sr-only" />
+        <Icon name="lucide:sun" class="size-4" aria-hidden="true" />
+        <span>Light</span>
+        <Icon name="lucide:check" class={checkClass} aria-hidden="true" />
+      </label>
+
+      <label class={rowClass}>
+        <input type="radio" name="theme" value="dark" class="peer sr-only" />
+        <Icon name="lucide:moon" class="size-4" aria-hidden="true" />
+        <span>Dark</span>
+        <Icon name="lucide:check" class={checkClass} aria-hidden="true" />
+      </label>
+    </div>
+
+    <div data-snow-section hidden>
+      <div class="my-1 h-px bg-border"></div>
+      <label class={rowClass} data-dropdown-close>
+        <input type="checkbox" class="peer sr-only" data-snow />
+        <Icon name="lucide:snowflake" class="size-4" aria-hidden="true" />
+        <span>Snow</span>
+        <Icon name="lucide:check" class={checkClass} aria-hidden="true" />
+      </label>
+    </div>
+  </div>
+</Dropdown>
+
+<script>
+  const root = document.getElementById("appearance")
+
+  if (root) {
+    const themeInputs = root.querySelectorAll<HTMLInputElement>(
+      'input[name="theme"]'
+    )
+    const snowInput = root.querySelector<HTMLInputElement>("[data-snow]")
+    const snowSection = root.querySelector<HTMLElement>("[data-snow-section]")
+
+    const applyTheme = (theme: "light" | "dark") => {
+      const doc = document.documentElement
+      doc.classList.add("[&_*]:!transition-none")
+      doc.classList.toggle("dark", theme === "dark")
+      localStorage.setItem("theme", theme)
+      void doc.getBoundingClientRect()
+      requestAnimationFrame(() =>
+        doc.classList.remove("[&_*]:!transition-none")
+      )
+    }
+
+    const syncTheme = () => {
+      const current = document.documentElement.classList.contains("dark")
+        ? "dark"
+        : "light"
+
+      themeInputs.forEach((input) => {
+        input.checked = input.value === current
+      })
+    }
+
+    syncTheme()
+
+    themeInputs.forEach((input) => {
+      input.addEventListener("change", () => {
+        if (input.checked) {
+          applyTheme(input.value === "dark" ? "dark" : "light")
+        }
+      })
+
+      input.closest("label")?.addEventListener("click", (event) => {
+        if (event.detail > 0) {
+          root.dispatchEvent(new CustomEvent("dropdown-close"))
+        }
+      })
+    })
+
+    if (snowInput && snowSection) {
+      const motion = matchMedia("(prefers-reduced-motion: reduce)")
+      const month = new Date().getMonth()
+      const inSeason = month === 11 || month === 0
+
+      const syncSnow = () => {
+        snowSection.hidden = !inSeason || motion.matches
+        snowInput.checked = localStorage.getItem("snowEffect") !== "false"
+      }
+
+      syncSnow()
+      motion.addEventListener("change", syncSnow)
+
+      snowInput.addEventListener("change", () => {
+        localStorage.setItem("snowEffect", String(snowInput.checked))
+        window.dispatchEvent(
+          new CustomEvent("snowEffectChange", { detail: snowInput.checked })
+        )
+      })
+    }
+  }
+</script>

@@ -98,7 +98,7 @@ Use standard `<head>` (not `<Head>`) and the custom `AstroSeo` component from `@
 Three-layer implementation:
 
 1. **Inline script** in `<head>` reads `localStorage.theme` / `prefers-color-scheme` and sets `.dark` class before paint.
-2. **Theme toggle** (`theme-toggle.astro`) toggles `.dark`, saves to `localStorage`, uses instant transition trick (`[&_*]:!transition-none`).
+2. **Appearance menu** (`appearance-menu.astro`, built on `ui/dropdown.astro`) sets `.dark`, saves to `localStorage`, and uses the instant transition trick (`[&_*]:!transition-none`). The Snow option appears there in December and January.
 3. **CSS**: `@custom-variant dark (&:is(.dark *))` in `global.css`.
 
 ### Images
