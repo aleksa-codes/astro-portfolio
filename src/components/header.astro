@@ -57,13 +57,15 @@ const links = [
 </header>
 
 <script>
-  // IIFE to keep scope clean
   ;(() => {
     const el = document.getElementById("typewriter")
     if (!el) return
 
+    // Keep the typewriter, but leave the wordmark static for reduced motion.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
     const text = el.textContent || ""
-    el.textContent = "" // Clear for animation
+    el.textContent = ""
 
     let i = 0
     const type = () => {
