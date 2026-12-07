@@ -11,6 +11,8 @@
 - **Arcade:** AI-generated single-file games. HTML files live in `public/arcade/`, metadata (title, model, prompt, tags) in the static array `src/lib/games.ts`. Adding a game = drop the file + add one entry. Played in an iframe modal (`src/components/game-player.astro`) on `/arcade`.
 - **Layout:** Single layout `src/layouts/base-layout.astro` — includes SEO, Header, Footer, Dock, AIChat.
 - **Assets:** `src/assets/` (Astro-optimized images/fonts), `public/` (static files).
+- **AI chat:** Markup and loader in `src/components/ai-chat.astro`; client logic in `src/lib/chat.ts`, loaded on first open.
+- **Structured data:** `src/lib/schema.ts` builds Person, WebSite, and BlogPosting JSON-LD.
 
 ## Commands
 
@@ -89,6 +91,8 @@ const { title, class: className } = Astro.props
 
 Use standard `<head>` (not `<Head>`) and the custom `AstroSeo` component from `@/components/astro-seo.astro`. Configured in `base-layout.astro`. The component has all SEO props (`AstroSeoProps`), including JSON-LD via `schema-dts`.
 
+`src/lib/schema.ts` builds the Person and WebSite graph for every page and adds BlogPosting on articles. Canonical and `og:url` use `Astro.site` with trailing slashes.
+
 ### Dark Mode
 
 Three-layer implementation:
@@ -165,26 +169,27 @@ Blog posts are Markdown (`.md`) files in `src/content/blog/`. Paginated at 4 per
 
 ## Routing
 
-| Route               | File                             | Rendering                     |
-| ------------------- | -------------------------------- | ----------------------------- |
-| `/`                 | `pages/index.astro`              | Static                        |
-| `/projects`         | `pages/projects.astro`           | Static                        |
-| `/contact`          | `pages/contact.astro`            | Static                        |
-| `/blog`, `/blog/2`  | `pages/blog/[...page].astro`     | Static (paginated)            |
-| `/blog/{slug}`      | `pages/blog/[...slug].astro`     | Static                        |
-| `/api/chat`         | `pages/api/chat.ts`              | **SSR** (`prerender = false`) |
-| `/open-graph/*.png` | `pages/open-graph/[...route].ts` | Static (build-time)           |
-| `/rss.xml`          | `pages/rss.xml.ts`               | Static                        |
-| `/robots.txt`       | `pages/robots.txt.ts`            | Static                        |
-| `/admin`            | `pages/admin.astro`              | Static (Decap CMS shell)      |
+| Route                | File                             | Rendering                     |
+| -------------------- | -------------------------------- | ----------------------------- |
+| `/`                  | `pages/index.astro`              | Static                        |
+| `/projects/`         | `pages/projects.astro`           | Static                        |
+| `/contact/`          | `pages/contact.astro`            | Static                        |
+| `/arcade/`           | `pages/arcade.astro`             | Static                        |
+| `/blog/`, `/blog/2/` | `pages/blog/[...page].astro`     | Static (paginated)            |
+| `/blog/{slug}/`      | `pages/blog/[...slug].astro`     | Static                        |
+| `/api/chat`          | `pages/api/chat.ts`              | **SSR** (`prerender = false`) |
+| `/open-graph/*.png`  | `pages/open-graph/[...route].ts` | Static (build-time)           |
+| `/rss.xml`           | `pages/rss.xml.ts`               | Static                        |
+| `/robots.txt`        | `pages/robots.txt.ts`            | Static                        |
+| `/admin/`            | `pages/admin.astro`              | Static (Decap CMS shell)      |
 
 Only `/api/chat` is server-rendered (Netlify Functions). Everything else is prerendered.
 
 ## AI Chat
 
-- **Backend** (`src/pages/api/chat.ts`): Groq model via Vercel AI SDK. `streamText` + `Output.object()` → NDJSON stream.
-- **Frontend** (`src/components/ai-chat.astro`): Vanilla JS modal. Parses NDJSON, renders markdown via `marked`. 5 messages/day client-side rate limit (`localStorage`). Conversation persisted in `sessionStorage`.
-- **Communication:** Dock's "Ask AI" button calls `window.toggleChat()` (global function set by ai-chat component).
+- **Backend** (`src/pages/api/chat.ts`): Groq model via Vercel AI SDK. `streamText` + `Output.object()` → NDJSON stream. A best-effort in-memory limit allows 10 requests per hour per IP.
+- **Frontend** (`src/components/ai-chat.astro`): Modal markup and a tiny loader. The client logic lives in `src/lib/chat.ts` and loads on first open. It parses NDJSON, renders markdown with `marked` and `remend`, sanitizes with DOMPurify, keeps a 5 messages/day client limit (`localStorage`), and persists the conversation in `sessionStorage`.
+- **Communication:** Dock's "Ask AI" button calls `window.toggleChat()`; the first call loads the chat chunk.
 - **Env var:** `GROQ_API_KEY` (required for chat to work).
 
 ## Environment Variables
@@ -199,5 +204,5 @@ Only `/api/chat` is server-rendered (Netlify Functions). Everything else is prer
 2. **GitHub Activity** is fetched at build time (frontmatter), but contribution graph rendered client-side via external API.
 3. **Expressive Code** themes sync with dark mode: `one-dark-pro` for `.dark`, `one-light` for `:root:not(.dark)`.
 4. **Projects data** is in `src/lib/projects.ts` with image imports — not a content collection.
-5. **`marked`** is a client-side runtime dependency (used in ai-chat for markdown rendering).
+5. **`marked`, `remend`, and DOMPurify** live in the lazy `src/lib/chat.ts` chunk and load only when the chat opens.
 6. **Giscus comments** sync theme via MutationObserver on `<html>` class changes.
