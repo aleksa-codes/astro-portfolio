@@ -18,7 +18,7 @@ const { posts } = Astro.props
       <li class="py-8 first:pt-0 last:pb-0 md:py-10">
         <article>
           <a
-            href={`/blog/${post.id}`}
+            href={`/blog/${post.id}/`}
             aria-label={`Read ${post.data.title}`}
             class={cn(
               "group grid gap-5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ring",
@@ -59,6 +59,7 @@ const { posts } = Astro.props
                 <Image
                   src={post.data.thumbnail}
                   alt=""
+                  widths={[389, 480, 640, 750, 828, 1080]}
                   sizes="(min-width: 896px) 389px, (min-width: 768px) calc((100vw - 80px) / 2.1), calc(100vw - 48px)"
                   priority={index === 0}
                   class="aspect-video w-full object-cover"

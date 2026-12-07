@@ -6,7 +6,8 @@ import ReadingProgressBar from "@/components/reading-progress-bar.astro"
 import CopyMarkdown from "@/components/copy-markdown.astro"
 import Comments from "@/components/comments.astro"
 import { calculateReadingTime } from "@/lib/utils"
-import { Image } from "astro:assets"
+import { Image, getImage } from "astro:assets"
+import { buildBlogPostingSchema, getPageUrl, getSiteUrl } from "@/lib/schema"
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog")
@@ -26,13 +27,30 @@ const ogImage = new URL(
   `/open-graph/blog/${post.id}.png`,
   Astro.site
 ).toString()
+const siteUrl = getSiteUrl(Astro.site, Astro.url)
+const postUrl = getPageUrl(siteUrl, Astro.url.pathname)
+const thumbnailImage = post.data.thumbnail
+  ? await getImage({
+      src: post.data.thumbnail,
+      width: 1200,
+      format: "webp",
+    })
+  : undefined
+const blogPosting = buildBlogPostingSchema({
+  post,
+  postUrl,
+  siteUrl,
+  imageUrl: thumbnailImage
+    ? new URL(thumbnailImage.src, siteUrl).toString()
+    : undefined,
+})
 ---
 
-<BaseLayout {title} {description} {ogImage}>
+<BaseLayout {title} {description} {ogImage} jsonLd={blogPosting}>
   <ReadingProgressBar />
   <article>
     <a
-      href="/blog"
+      href="/blog/"
       class="mb-8 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
     >
       <Icon name="lucide:arrow-left" class="h-4 w-4" />
@@ -87,6 +105,7 @@ const ogImage = new URL(
         <Image
           src={post.data.thumbnail}
           alt={post.data.title}
+          sizes="(min-width: 896px) 896px, 100vw"
           priority
           class="max-h-104 w-full object-cover"
         />

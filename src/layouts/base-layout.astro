@@ -1,32 +1,58 @@
 ---
 import "@/styles/global.css"
+import { getImage } from "astro:assets"
+import type { Thing } from "schema-dts"
+import avatar from "@/assets/avatar.png"
 import AstroSeo from "@/components/astro-seo.astro"
-import Header from "@/components/header.astro"
-import Footer from "@/components/footer.astro"
-import Dock from "@/components/dock.astro"
 import AIChat from "@/components/ai-chat.astro"
+import Dock from "@/components/dock.astro"
+import Footer from "@/components/footer.astro"
+import Header from "@/components/header.astro"
 import TailwindIndicator from "@/components/ui/tailwind-indicator.astro"
 import Snow from "@/components/snow.astro"
+import {
+  buildSiteGraph,
+  getPageUrl,
+  getSiteUrl,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+} from "@/lib/schema"
 
 interface Props {
   title?: string
   description?: string
   canonical?: string
   ogImage?: string
+  jsonLd?: Thing
 }
+
+const { pathname } = Astro.url
+const siteUrl = getSiteUrl(Astro.site, Astro.url)
 
 const {
   title,
-  description = "CS graduate and web developer specializing in performance optimization, clean UI design, and scalable architecture. Explore my work and get in touch.",
+  description = SITE_DESCRIPTION,
   canonical,
-  ogImage = new URL("/open-graph/index.png", Astro.url).toString(),
+  ogImage = new URL("/open-graph/index.png", siteUrl).toString(),
+  jsonLd,
 } = Astro.props
-
-const { pathname } = Astro.url
-const SITE_NAME = "aleksa.codes"
 
 const fullTitle =
   pathname !== "/" ? `${title} | ${SITE_NAME}` : `${SITE_NAME} | Web Developer`
+
+const canonicalUrl = canonical || getPageUrl(siteUrl, pathname)
+const avatarImage = await getImage({
+  src: avatar,
+  width: 512,
+  height: 512,
+  format: "webp",
+})
+const personImage = new URL(avatarImage.src, siteUrl).toString()
+const siteGraph = buildSiteGraph({
+  siteUrl,
+  personImage,
+  pageNodes: jsonLd ? [jsonLd] : [],
+})
 ---
 
 <!doctype html>
@@ -37,12 +63,10 @@ const fullTitle =
     <AstroSeo
       title={fullTitle}
       description={description}
-      canonical={
-        canonical || new URL(Astro.request.url).origin + Astro.url.pathname
-      }
+      canonical={canonicalUrl}
+      jsonLd={siteGraph}
       openGraph={{
-        url:
-          canonical || new URL(Astro.request.url).origin + Astro.url.pathname,
+        url: canonicalUrl,
         title: fullTitle,
         description,
         type: "website",
@@ -73,7 +97,7 @@ const fullTitle =
         {
           rel: "alternate",
           type: "application/rss+xml",
-          href: new URL("rss.xml", Astro.site).toString(),
+          href: new URL("rss.xml", siteUrl).toString(),
         },
       ]}
     />
