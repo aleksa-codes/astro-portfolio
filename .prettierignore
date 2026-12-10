@@ -1,7 +1,11 @@
-dist/
+# Dependencies and local tool caches
 node_modules/
 .astro/
 .netlify/
-coverage/
-pnpm-lock.yaml
-.pnpm-store/
+
+# Build output and static assets
+dist/
+public/
+
+# Lockfiles
+bun.lock
