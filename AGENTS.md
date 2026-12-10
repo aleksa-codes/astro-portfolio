@@ -16,13 +16,15 @@
 
 ## Commands
 
-| Command           | What it does                                                  |
-| ----------------- | ------------------------------------------------------------- |
-| `bun run dev`     | Dev server on port 3000                                       |
-| `bun run build`   | `astro check` → `astro build` → Tailwind CLI minify → PostCSS |
-| `bun run preview` | Preview production build                                      |
-| `bun run format`  | Prettier (astro + organize-imports + tailwindcss plugins)     |
-| `bun run decap`   | Local Decap CMS server (access at `/admin`)                   |
+| Command            | What it does                                                  |
+| ------------------ | ------------------------------------------------------------- |
+| `bun run dev`      | Dev server on port 3000                                       |
+| `bun run build`    | `astro check` → `astro build` → Tailwind CLI minify → PostCSS |
+| `bun run preview`  | Preview production build                                      |
+| `bun run format`   | Prettier (astro + organize-imports + tailwindcss plugins)     |
+| `bun run lint`     | ESLint (Astro, TypeScript, canonical Tailwind classes)        |
+| `bun run lint:fix` | Apply lint fixes, including canonical class rewrites          |
+| `bun run decap`    | Local Decap CMS server (access at `/admin`)                   |
 
 ## Core Patterns
 
@@ -145,6 +147,7 @@ Netlify Forms with reCAPTCHA:
 - **Color system:** shadcn-style semantic tokens in oklch color space (`:root` for light, `.dark` for dark).
 - **Fonts:** Geist (sans), Geist Mono (mono), Dancing Script (footer signature) — loaded from `public/fonts/` via `@font-face`.
 - **Container:** `max-width: 48rem` (768px) — narrow, content-focused layout.
+- **Canonical classes:** `bun run lint` flags non-canonical Tailwind (`size-4` over `h-4 w-4`, `text-base/relaxed` over `text-base leading-relaxed`). Apply with `lint:fix` in its own pass.
 
 ## Content Collection
 

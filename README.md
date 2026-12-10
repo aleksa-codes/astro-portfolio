@@ -42,13 +42,15 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Scripts
 
-| Command           | Description                                          |
-| ----------------- | ---------------------------------------------------- |
-| `bun run dev`     | Dev server (port 3000)                               |
-| `bun run build`   | Type check → Astro build → Tailwind minify → PostCSS |
-| `bun run preview` | Preview production build                             |
-| `bun run format`  | Prettier (Astro + Tailwind + import sorting)         |
-| `bun run decap`   | Local Decap CMS server                               |
+| Command            | Description                                          |
+| ------------------ | ---------------------------------------------------- |
+| `bun run dev`      | Dev server (port 3000)                               |
+| `bun run build`    | Type check → Astro build → Tailwind minify → PostCSS |
+| `bun run preview`  | Preview production build                             |
+| `bun run format`   | Prettier (Astro + Tailwind + import sorting)         |
+| `bun run lint`     | ESLint (Astro, TypeScript, canonical Tailwind)       |
+| `bun run lint:fix` | Apply lint fixes, including canonical classes        |
+| `bun run decap`    | Local Decap CMS server                               |
 
 ## Project Structure
 
