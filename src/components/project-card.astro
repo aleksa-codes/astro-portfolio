@@ -40,7 +40,7 @@ const projectActionClass =
 
   <div class="mt-5 flex min-w-0 flex-1 flex-col">
     <div class="flex items-start justify-between gap-3">
-      <Heading class="min-w-0 flex-1 pt-1 text-2xl leading-tight font-semibold tracking-tight text-balance text-foreground">
+      <Heading class="min-w-0 flex-1 pt-1 text-2xl/tight font-semibold tracking-tight text-balance text-foreground">
         {project.title}
       </Heading>
 
@@ -97,7 +97,7 @@ const projectActionClass =
     </div>
 
     <p
-      class="mt-3 text-base leading-relaxed text-pretty text-muted-foreground"
+      class="mt-3 text-base/relaxed text-pretty text-muted-foreground"
       set:html={project.description}
     />
 
@@ -105,9 +105,9 @@ const projectActionClass =
       role="group"
       tabindex="0"
       aria-label={`${project.title} technologies`}
-      class="mt-4 -mx-1 overflow-x-auto overscroll-x-contain rounded-sm px-1 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      class="mt-4 -mx-1 overflow-x-auto overscroll-x-contain rounded-sm p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
-      <ul class="flex min-w-100 flex-wrap items-center gap-1.5 text-sm leading-5 text-foreground/80">
+      <ul class="flex min-w-100 flex-wrap items-center gap-1.5 text-sm/5 text-foreground/80">
         {project.tags.map((tag) => {
           const tech = techMap[tag.toLowerCase()]
           return (

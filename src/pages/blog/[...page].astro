@@ -4,13 +4,18 @@ import { getCollection } from "astro:content"
 import BlogListing from "@/components/blog-listing.astro"
 import Pagination from "@/components/pagination.astro"
 import type { Page } from "astro"
+import type { PaginateFunction } from "astro"
 import type { CollectionEntry } from "astro:content"
 
 interface Props {
   page: Page<CollectionEntry<"blog">>
 }
 
-export async function getStaticPaths({ paginate }: { paginate: any }) {
+export async function getStaticPaths({
+  paginate,
+}: {
+  paginate: PaginateFunction
+}) {
   const posts = await getCollection("blog")
   const sortedPosts = posts.sort(
     (a, b) => b.data.date.getTime() - a.data.date.getTime()
@@ -38,7 +43,7 @@ const ogImage = new URL("/open-graph/blog.png", Astro.site).toString()
           Thoughts.
         </span>
       </h1>
-      <p class="max-w-xl text-base leading-relaxed text-pretty text-muted-foreground">
+      <p class="max-w-xl text-base/relaxed text-pretty text-muted-foreground">
         Thoughts, tutorials, and insights on web development, architecture, and
         technology. I share what I'm building, figuring out, and learning along
         the way.

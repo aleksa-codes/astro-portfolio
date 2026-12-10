@@ -53,7 +53,7 @@ const blogPosting = buildBlogPostingSchema({
       href="/blog/"
       class="mb-8 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
     >
-      <Icon name="lucide:arrow-left" class="h-4 w-4" />
+      <Icon name="lucide:arrow-left" class="size-4" />
       Back to Blog
     </a>
 
@@ -75,12 +75,12 @@ const blogPosting = buildBlogPostingSchema({
       <div class="flex w-full flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground">
           <div class="flex items-center gap-2">
-            <Icon name="lucide:clock" class="h-4 w-4" />
+            <Icon name="lucide:clock" class="size-4" />
             <span>{readingTime} min read</span>
           </div>
-          <div class="h-1 w-1 rounded-full bg-muted-foreground/50"></div>
+          <div class="size-1 rounded-full bg-muted-foreground/50"></div>
           <div class="flex items-center gap-2">
-            <Icon name="lucide:calendar" class="h-4 w-4" />
+            <Icon name="lucide:calendar" class="size-4" />
             <time datetime={post.data.date.toISOString()}>
               {post.data.date.toLocaleDateString("en-US", {
                 month: "long",
@@ -89,9 +89,9 @@ const blogPosting = buildBlogPostingSchema({
               })}
             </time>
           </div>
-          <div class="h-1 w-1 rounded-full bg-muted-foreground/50"></div>
+          <div class="size-1 rounded-full bg-muted-foreground/50"></div>
           <div class="flex items-center gap-2">
-            <Icon name="lucide:user" class="h-4 w-4" />
+            <Icon name="lucide:user" class="size-4" />
             <span>{post.data.author}</span>
           </div>
         </div>

@@ -46,7 +46,7 @@ export function runMatrix(gc: GameCtx): Promise<void> {
     }
     let streams: Stream[] = []
     // Cursor drift: near streams accelerate as the pointer glides in
-    let mouse = { x: -1000, y: -1000, radius: 110 }
+    const mouse = { x: -1000, y: -1000, radius: 110 }
     let lastT = performance.now()
 
     // All glyphs are single BMP code units, so charAt is safe

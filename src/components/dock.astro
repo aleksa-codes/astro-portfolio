@@ -62,7 +62,13 @@ const boxClasses =
 </div>
 
 <script>
+  declare global {
+    interface Window {
+      toggleChat: () => void
+    }
+  }
+
   document.getElementById("dock-chat-btn")?.addEventListener("click", () => {
-    ;(window as any).toggleChat?.()
+    window.toggleChat?.()
   })
 </script>

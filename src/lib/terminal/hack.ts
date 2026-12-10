@@ -277,7 +277,7 @@ export function runHack(gc: GameCtx): Promise<void> {
     window.addEventListener("resize", handleResize)
 
     let raf = 0
-    let startT = performance.now()
+    const startT = performance.now()
 
     const frame = (t: number) => {
       raf = requestAnimationFrame(frame)

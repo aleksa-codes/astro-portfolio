@@ -48,7 +48,7 @@ export function runSystem(gc: GameCtx): Promise<void> {
       { o: 5, speed: 0.37, glyph: "O", color: "#fbbf24", ring: true }, // Saturn
       { o: 6, speed: 0.28, glyph: "o", color: "#22d3ee", ring: false },
     ]
-    let planetPhase = PLANETS.map(() => Math.random() * Math.PI * 2)
+    const planetPhase = PLANETS.map(() => Math.random() * Math.PI * 2)
 
     const hexRGB = (hex: string) => {
       const n = parseInt(hex.slice(1), 16)
@@ -171,7 +171,7 @@ export function runSystem(gc: GameCtx): Promise<void> {
     }
     window.addEventListener("resize", handleResize)
 
-    let startT = performance.now()
+    const startT = performance.now()
     let raf = 0
     let lastDt = performance.now()
 

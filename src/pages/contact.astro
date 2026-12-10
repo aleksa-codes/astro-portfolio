@@ -24,7 +24,7 @@ const contactLinkClass =
           Touch.
         </span>
       </h1>
-      <p class="max-w-xl text-base leading-relaxed text-pretty text-muted-foreground">
+      <p class="max-w-xl text-base/relaxed text-pretty text-muted-foreground">
         Have a project in mind, a question, or just want to say hello? I'm
         always open to new opportunities and interesting conversations.
       </p>
@@ -127,7 +127,7 @@ const contactLinkClass =
           >
             Message sent.
           </h2>
-          <p class="max-w-sm text-base leading-relaxed text-muted-foreground">
+          <p class="max-w-sm text-base/relaxed text-muted-foreground">
             Thanks for reaching out. I'll get back to you as soon as I can.
           </p>
           <Button
@@ -212,13 +212,13 @@ const contactLinkClass =
                 rows="5"
                 placeholder="Tell me a little about your project or question..."
                 required
-                class="min-h-48 px-3 py-3 text-base focus-visible:ring-2 focus-visible:ring-ring/15"
+                class="min-h-48 p-3 text-base focus-visible:ring-2 focus-visible:ring-ring/15"
               />
             </div>
             <p
               id="form-error"
               role="alert"
-              class="hidden text-sm leading-relaxed text-destructive"
+              class="hidden text-sm/relaxed text-destructive"
             ></p>
             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
               {import.meta.env.DEV ? (
@@ -226,7 +226,7 @@ const contactLinkClass =
                   data-captcha-preview
                   role="note"
                   aria-label="Development CAPTCHA placeholder"
-                  class="flex h-[78px] w-[304px] shrink-0 items-center gap-3 self-center rounded-md border border-dashed border-border bg-muted/30 px-4 text-sm sm:self-start"
+                  class="flex h-19.5 w-76 shrink-0 items-center gap-3 self-center rounded-md border border-dashed border-border bg-muted/30 px-4 text-sm sm:self-start"
                 >
                   <Icon
                     name="lucide:shield-check"

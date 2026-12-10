@@ -19,7 +19,7 @@ const models = [...new Set(games.map((game) => game.model))]
       <div class="flex min-w-0 flex-1 items-center gap-3">
         <Icon
           name="lucide:gamepad-2"
-          class="h-5 w-5 shrink-0 text-muted-foreground"
+          class="size-5 shrink-0 text-muted-foreground"
         />
         <h2
           id="game-player-title"
@@ -38,7 +38,7 @@ const models = [...new Set(games.map((game) => game.model))]
           title="Open in new tab"
           aria-label="Open in new tab"
         >
-          <Icon name="lucide:external-link" class="h-4.5 w-4.5" />
+          <Icon name="lucide:external-link" class="size-4.5" />
         </Button>
         <Button
           id="game-player-fullscreen"
@@ -48,7 +48,7 @@ const models = [...new Set(games.map((game) => game.model))]
           title="Fullscreen"
           aria-label="Fullscreen"
         >
-          <Icon name="lucide:maximize" class="h-4.5 w-4.5" />
+          <Icon name="lucide:maximize" class="size-4.5" />
         </Button>
         <Button
           id="game-player-close"
@@ -59,7 +59,7 @@ const models = [...new Set(games.map((game) => game.model))]
           aria-label="Close"
           class="bg-destructive/10 hover:bg-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30"
         >
-          <Icon name="lucide:x" class="h-5 w-5" />
+          <Icon name="lucide:x" class="size-5" />
         </Button>
       </div>
     </div>
@@ -71,7 +71,7 @@ const models = [...new Set(games.map((game) => game.model))]
       <iframe
         id="game-player-iframe"
         title="Game"
-        class="h-full w-full border-0 bg-black"
+        class="size-full border-0 bg-black"
         allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope"
       ></iframe>
     </div>

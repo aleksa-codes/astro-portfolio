@@ -26,10 +26,11 @@ try {
   followers = userData.followers
   publicRepos = userData.public_repos
   totalStars = reposData.reduce(
-    (acc: number, repo: any) => acc + repo.stargazers_count,
+    (acc: number, repo: { stargazers_count: number }) =>
+      acc + repo.stargazers_count,
     0
   )
-} catch (e) {
+} catch {
   fetchError = true
 }
 ---
@@ -164,7 +165,10 @@ try {
       if (!res.ok) throw new Error()
       const { contributions } = await res.json()
       const contribMap = new Map<string, number>(
-        contributions.map((c: any) => [c.date, c.count])
+        contributions.map((c: { date: string; count: number }) => [
+          c.date,
+          c.count,
+        ])
       )
 
       const cols = 26,

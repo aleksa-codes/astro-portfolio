@@ -363,7 +363,9 @@ export function initChat(): () => void {
                     finalFollowUps
                   )
               }
-            } catch (e) {}
+            } catch {
+              // Ignore malformed streaming chunks and keep reading.
+            }
           }
         }
 

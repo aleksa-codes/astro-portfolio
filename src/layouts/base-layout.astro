@@ -103,7 +103,7 @@ const siteGraph = buildSiteGraph({
     />
     <script is:inline>
       ;(function () {
-        var theme =
+        const theme =
           localStorage.getItem("theme") ||
           (matchMedia("(prefers-color-scheme: dark)").matches
             ? "dark"

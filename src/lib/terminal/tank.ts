@@ -195,7 +195,7 @@ export function runTank(gc: GameCtx): Promise<void> {
     }
     window.addEventListener("resize", handleResize)
 
-    let startT = performance.now()
+    const startT = performance.now()
     let raf = 0
     let lastDt = performance.now()
 

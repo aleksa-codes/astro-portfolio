@@ -32,7 +32,7 @@
     <script is:inline>
       CMS.registerPreviewStyle("/global.css")
 
-      var CustomPreview = createClass({
+      const CustomPreview = createClass({
         render: function () {
           // Add 'prose' class to the div for the tailwind typography styles
           return h("div", { className: "prose" }, this.props.widgetFor("body"))

@@ -259,7 +259,6 @@
   button {
     @apply hover:cursor-pointer;
   }
-  /* Vercel Mouse Tracking Glow */
   .glow-card {
     position: relative;
   }

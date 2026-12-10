@@ -88,7 +88,7 @@ const groups: { label: string; names: string[] }[] = [
           <div
             class={cn(
               "flex flex-wrap items-center gap-x-1.5 gap-y-1",
-              names.length > 6 && "min-w-[42rem]"
+              names.length > 6 && "min-w-2xl"
             )}
           >
             {names.map((name) => {
@@ -99,7 +99,7 @@ const groups: { label: string; names: string[] }[] = [
                   href={tech.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-1 text-base leading-6 whitespace-nowrap text-foreground/80 outline-none transition-[background-color,color] duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset motion-reduce:transition-none"
+                  class="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-1 text-base/6 whitespace-nowrap text-foreground/80 outline-none transition-[background-color,color] duration-150 ease-out hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset motion-reduce:transition-none"
                 >
                   <Icon
                     name={tech.icon}
