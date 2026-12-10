@@ -40,8 +40,6 @@
     "@iconify-json/lucide": "^1.2.165",
     "@iconify-json/simple-icons": "^1.2.106",
     "@iconify-json/tabler": "^1.2.50",
-    "@swc/core": "^1.16.30",
-    "@swc/html": "^1.16.30",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "eslint": "^10.16.0",

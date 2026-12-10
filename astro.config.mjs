@@ -5,7 +5,6 @@ import tailwindcss from "@tailwindcss/vite"
 import expressiveCode from "astro-expressive-code"
 import icon from "astro-icon"
 import { defineConfig } from "astro/config"
-import { minifyDist } from "./src/integrations/minify"
 import { targetBlank } from "./src/lib/target-blank"
 
 const SITE = import.meta.env.PROD
@@ -48,7 +47,6 @@ export default defineConfig({
     icon({
       iconDir: "./src/assets/icons",
     }),
-    minifyDist(),
     sitemap({
       filter(page) {
         return !page.startsWith(`${SITE}/admin`)
