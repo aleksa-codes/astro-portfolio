@@ -9,9 +9,30 @@ import NextLocalAIChat from "@/assets/projects/next-local-ai-chat.png"
 import NextWorkout from "@/assets/projects/next-workout.png"
 import OneDarkModernPro from "@/assets/projects/one-dark-modern-pro.png"
 import Portal from "@/assets/projects/portal.png"
+import TodoMenuBar from "@/assets/projects/todo-menu-bar.jpg"
 import UnYellowGPT from "@/assets/projects/unyellow-gpt.png"
 
 export const projects = [
+  {
+    title: "Todo Menu Bar",
+    description:
+      "Native macOS menu-bar to-do app with separate lists, drag-to-reorder tasks, priority flags, an optional unfinished task count, and launch at login. Tasks stay on your Mac.",
+    tags: ["Swift", "macOS", "SwiftUI", "AppKit"],
+    image: TodoMenuBar,
+    featuredOrder: 3,
+    github: "https://github.com/aleksa-codes/todo-menu-bar",
+    category: "AI & Tools",
+  },
+  {
+    title: "Mouse Click Sound",
+    description:
+      "Native macOS menu-bar app for tactile sounds on clicks, taps, holds, and drags, with volume controls, sound previews, launch-at-login, and Input Monitoring status.",
+    tags: ["Swift", "macOS", "SwiftUI", "AppKit", "AVFoundation"],
+    image: MouseClickSound,
+    featuredOrder: 4,
+    github: "https://github.com/aleksa-codes/mouse-click-sound",
+    category: "AI & Tools",
+  },
   {
     title: "Next Local AI Chat",
     description:
@@ -27,18 +48,7 @@ export const projects = [
       "Drizzle ORM",
     ],
     image: NextLocalAIChat,
-    featuredOrder: 3,
     github: "https://github.com/aleksa-codes/next-local-ai-chat",
-    category: "AI & Tools",
-  },
-  {
-    title: "Mouse Click Sound",
-    description:
-      "Native macOS menu-bar app for tactile sounds on clicks, taps, holds, and drags, with volume controls, sound previews, launch-at-login, and Input Monitoring status.",
-    tags: ["Swift", "macOS", "SwiftUI", "AppKit", "AVFoundation"],
-    image: MouseClickSound,
-    featuredOrder: 4,
-    github: "https://github.com/aleksa-codes/mouse-click-sound",
     category: "AI & Tools",
   },
   {
