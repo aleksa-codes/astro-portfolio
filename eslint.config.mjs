@@ -1,4 +1,5 @@
 import js from "@eslint/js"
+import prettier from "eslint-config-prettier/flat"
 import astro from "eslint-plugin-astro"
 import betterTailwindcss from "eslint-plugin-better-tailwindcss"
 import globals from "globals"
@@ -32,7 +33,10 @@ export default [
       },
     },
     rules: {
-      "better-tailwindcss/enforce-canonical-classes": "warn",
+      "better-tailwindcss/enforce-canonical-classes": "error",
+      "better-tailwindcss/no-deprecated-classes": "error",
+      "better-tailwindcss/no-conflicting-classes": "error",
     },
   },
+  prettier,
 ]
