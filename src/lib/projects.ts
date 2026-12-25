@@ -8,6 +8,7 @@ import NbaZone from "@/assets/projects/nbazone.png"
 import NextLocalAIChat from "@/assets/projects/next-local-ai-chat.png"
 import NextWorkout from "@/assets/projects/next-workout.png"
 import OneDarkModernPro from "@/assets/projects/one-dark-modern-pro.png"
+import OpenCodeUsage from "@/assets/projects/opencode-usage.jpg"
 import Portal from "@/assets/projects/portal.png"
 import TodoMenuBar from "@/assets/projects/todo-menu-bar.jpg"
 import UnYellowGPT from "@/assets/projects/unyellow-gpt.png"
@@ -49,6 +50,23 @@ export const projects = [
     ],
     image: NextLocalAIChat,
     github: "https://github.com/aleksa-codes/next-local-ai-chat",
+    category: "AI & Tools",
+  },
+  {
+    title: "OpenCode Usage",
+    description:
+      "OpenCode V2 plugin that shows remaining ChatGPT and OpenCode Go quota in the OpenCode TUI and OpenCode Desktop, with pacing ticks and hover cards.",
+    tags: [
+      "TypeScript",
+      "OpenCode",
+      "Solid",
+      "OpenTUI",
+      "Desktop GUI",
+      "Bun",
+      "RPC",
+    ],
+    image: OpenCodeUsage,
+    github: "https://github.com/aleksa-codes/opencode-usage",
     category: "AI & Tools",
   },
   {
