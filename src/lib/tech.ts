@@ -162,6 +162,27 @@ export const techList: TechInfo[] = [
     url: "https://developer.apple.com/documentation/avfoundation",
   },
   {
+    name: "CoreGraphics",
+    icon: "lucide:mouse-pointer-click",
+    color: "text-blue-600 dark:text-blue-400",
+    hover: "hover:shadow-blue-400/20",
+    url: "https://developer.apple.com/documentation/coregraphics",
+  },
+  {
+    name: "Observation",
+    icon: "lucide:scan-eye",
+    color: "text-indigo-600 dark:text-indigo-400",
+    hover: "hover:shadow-indigo-400/20",
+    url: "https://developer.apple.com/documentation/observation",
+  },
+  {
+    name: "ServiceManagement",
+    icon: "lucide:power",
+    color: "text-emerald-600 dark:text-emerald-400",
+    hover: "hover:shadow-emerald-400/20",
+    url: "https://developer.apple.com/documentation/servicemanagement",
+  },
+  {
     name: "Node.js",
     icon: "simple-icons:nodedotjs",
     color: "text-green-600 dark:text-green-500",
@@ -426,6 +447,13 @@ export const techList: TechInfo[] = [
     color: "text-[#4285F4]",
     hover: "hover:shadow-[#4285F4]/20",
     url: "https://developer.chrome.com/docs/extensions/reference/api/",
+  },
+  {
+    name: "WXT",
+    icon: "simple-icons:wxt",
+    color: "text-neutral-800 dark:text-neutral-200",
+    hover: "dark:hover:shadow-white/10 hover:shadow-black/10",
+    url: "https://wxt.dev/",
   },
   {
     name: "localStorage",
