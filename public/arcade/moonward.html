@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Moonward</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #090821;
+        color: #fffbea;
+        font:
+          700 16px/1.4 ui-monospace,
+          Menlo,
+          Consolas,
+          monospace;
+        overflow: hidden;
+        user-select: none;
+        touch-action: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      canvas {
+        display: block;
+        image-rendering: pixelated;
+      }
+      #sky,
+      #arena {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #arena {
+        outline: none;
+      }
+      button {
+        color: inherit;
+        font: inherit;
+        text-transform: uppercase;
+        cursor: pointer;
+        border: 2px solid #706fbd;
+        background: #1b1842;
+        box-shadow: 0 3px #08051d;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        touch-action: manipulation;
+      }
+      button:active {
+        transform: translateY(2px);
+        box-shadow: none;
+      }
+      button:focus-visible {
+        outline: 3px solid white;
+        outline-offset: 4px;
+      }
+      @media (hover: hover) {
+        button:hover {
+          border-color: #fff;
+        }
+      }
+      #sound,
+      #pause {
+        padding: 0;
+      }
+      svg {
+        width: 22px;
+        height: 22px;
+        stroke: currentColor;
+        stroke-width: 2.3;
+        fill: none;
+      }
+      #sound[aria-pressed="true"] .waves,
+      #sound[aria-pressed="false"] .cross {
+        display: none;
+      }
+      #tools {
+        position: absolute;
+        right: max(12px, env(safe-area-inset-right));
+        top: max(12px, env(safe-area-inset-top));
+        display: flex;
+        gap: 8px;
+      }
+      #menu {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: max(7vh, 64px) 10px max(6vh, 16px);
+        text-align: center;
+        text-shadow: 0 2px #150d37;
+      }
+      #logo {
+        width: min(77vw, 84vh, 700px);
+        height: auto;
+      }
+      h1 {
+        font-size: clamp(24px, 7vmin, 54px);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        text-shadow: 0 4px #634bbe;
+        margin: 0;
+      }
+      .actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        pointer-events: auto;
+      }
+      .primary,
+      #pulse.ready {
+        color: #10112d;
+        background: #7cfff6;
+        border-color: #edffff;
+        box-shadow:
+          0 4px #1689bb,
+          0 8px #07031b;
+        padding: 0 24px;
+        min-height: 50px;
+        letter-spacing: 0.05em;
+      }
+      p {
+        margin: 0 auto 18px;
+        font-size: clamp(13px, 2.2vmin, 18px);
+        line-height: 1.65;
+      }
+      strong {
+        color: #ffb06a;
+      }
+      em {
+        color: #93ffc0;
+        font-style: normal;
+      }
+      #hud {
+        position: absolute;
+        left: max(14px, env(safe-area-inset-left));
+        top: max(12px, env(safe-area-inset-top));
+        font-size: clamp(14px, 2.4vmin, 20px);
+        text-shadow: 0 2px #130e31;
+        pointer-events: none;
+      }
+      #points {
+        font-size: 1.35em;
+        letter-spacing: 0.08em;
+        line-height: 1.1;
+      }
+      #wave {
+        color: #a99dff;
+        font-size: 0.86em;
+      }
+      #streak {
+        font-size: 0.82em;
+        color: #ffcc80;
+      }
+      #hull {
+        display: inline-flex;
+        gap: 4px;
+        margin-left: 10px;
+      }
+      #hull i {
+        background: #ff7062;
+        width: 14px;
+        height: 12px;
+        clip-path: polygon(0 0, 100% 0, 100% 66%, 50% 100%, 0 66%);
+      }
+      #hull i.lost {
+        background: #514571;
+      }
+      #pulse {
+        position: absolute;
+        bottom: max(18px, env(safe-area-inset-bottom));
+        left: 50%;
+        translate: -50% 0;
+        white-space: nowrap;
+        min-height: 50px;
+      }
+      #pulse:disabled {
+        color: #d0c6ff;
+        cursor: default;
+      }
+      #cells {
+        display: flex;
+        gap: 3px;
+      }
+      #cells i {
+        width: 9px;
+        height: 17px;
+        background: #454273;
+      }
+      #cells i.full {
+        background: #61efe7;
+      }
+      #pulse.ready #cells {
+        display: none;
+      }
+      #notice {
+        position: absolute;
+        bottom: calc(50% + min(30vw, 28vh));
+        width: 100%;
+        text-align: center;
+        color: #b0ffdb;
+        pointer-events: none;
+        text-shadow: 0 2px 2px #07031b;
+        font-size: clamp(12px, 2.3vmin, 18px);
+      }
+      @media (max-height: 540px) and (orientation: landscape) {
+        #menu {
+          padding: 0 3vw;
+          width: 51%;
+          justify-content: center;
+          gap: 5vh;
+          background: #0a0928aa;
+        }
+        #logo {
+          width: 100%;
+        }
+        p {
+          font-size: 13px;
+          margin-bottom: 10px;
+        }
+        #pulse {
+          left: 14px;
+          translate: none;
+          bottom: 12px;
+          font-size: 13px;
+          padding: 0 8px;
+        }
+        #notice {
+          left: 1%;
+          width: 28%;
+          bottom: 42%;
+        }
+      }
+      @media (max-height: 580px) and (orientation: portrait) {
+        #menu {
+          padding-top: 64px;
+        }
+        p {
+          font-size: 12px;
+          line-height: 1.4;
+          margin-bottom: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas
+      id="arena"
+      tabindex="-1"
+      aria-label="Moon shield. Aim with pointer or left and right arrows. Space fires a charged pulse."
+    ></canvas>
+    <div id="hud" hidden>
+      <div id="points">000000</div>
+      <span id="wave"></span><span id="hull"><i></i><i></i><i></i></span>
+      <div id="streak"></div>
+    </div>
+    <div id="notice" role="status"></div>
+    <button id="pulse" hidden>
+      <span id="charge">Pulse</span
+      ><span id="cells"><i></i><i></i><i></i><i></i><i></i></span>
+    </button>
+    <div id="menu">
+      <canvas id="logo" role="img" aria-label="Moonward"></canvas>
+      <h1 hidden></h1>
+      <div>
+        <p id="rules">
+          Point, drag or use ← → to <strong>block rocks.</strong><br />Let
+          <em>green +</em> through to repair.<br />5 blocks charge Pulse. Tap or
+          use Space.
+        </p>
+        <p id="summary" hidden></p>
+        <div class="actions">
+          <button class="primary" id="start">Start game</button
+          ><button id="retry" hidden>Restart</button>
+        </div>
+      </div>
+    </div>
+    <div id="tools">
+      <button id="sound" aria-label="Mute sound" aria-pressed="false">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9h4l5-5v16l-5-5H3Z" />
+          <path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14" />
+          <path class="cross" d="m16 9 6 6m0-6-6 6" />
+        </svg>
+      </button>
+      <button id="pause" aria-label="Pause" hidden>
+        <svg viewBox="0 0 24 24">
+          <path stroke-width="5" d="M8 4v16m8-16v16" />
+        </svg>
+      </button>
+    </div>
+    <script>
+      const byId = (id) => document.getElementById(id)
+      const arena = byId("arena"),
+        ctx = arena.getContext("2d"),
+        sky = byId("sky"),
+        bg = sky.getContext("2d")
+      const start = byId("start"),
+        pause = byId("pause"),
+        sound = byId("sound"),
+        pulse = byId("pulse"),
+        title = document.querySelector("h1")
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+      const { PI, sin, cos, atan2, round, floor, abs, random } = Math
+      const tau = 2 * PI
+      function rect(c, color, x, y, w, h) {
+        c.fillStyle = color
+        c.fillRect(round(x), round(y), w, h)
+      }
+      function disk(c, color, x, y, r) {
+        for (let i = -r; i <= r; i++) {
+          const span = floor(Math.sqrt(r * r - i * i))
+          rect(c, color, x - span, y + i, 2 * span + 1, 1)
+        }
+      }
+      function logo() {
+        const c = byId("logo").getContext("2d")
+        const letters = {
+          M: [99, 119, 127, 107, 99, 99, 99],
+          O: [62, 99, 99, 99, 99, 99, 62],
+          N: [99, 115, 123, 127, 111, 103, 99],
+          W: [99, 99, 99, 107, 127, 119, 99],
+          A: [28, 54, 99, 99, 127, 99, 99],
+          R: [126, 99, 99, 126, 120, 108, 102],
+          D: [124, 102, 99, 99, 99, 102, 124],
+        }
+        c.canvas.width = 130
+        c.canvas.height = 21
+        for (const [layer, col] of [
+          [5, "#100d32"],
+          [3, "#473ca0"],
+          [1, "#249ed1"],
+          [0, "#fffbea"],
+        ]) {
+          Array.from("MOONWARD").forEach((glyph, i) =>
+            letters[glyph].forEach((row, y) => {
+              for (let x = 0; x < 7; x++)
+                if (row & (64 >> x))
+                  rect(
+                    c,
+                    !layer && y > 3 ? "#a4f9ff" : col,
+                    2 + i * 16 + x * 2,
+                    y * 2 + layer + 1,
+                    2,
+                    2
+                  )
+            })
+          )
+        }
+      }
+      function skyArt() {
+        let seed = 4923
+        function rand() {
+          seed = (seed * 16807) % 2147483647
+          return seed / 2147483647
+        }
+        const w = sky.width,
+          h = sky.height
+        rect(bg, "#090922", 0, 0, w, h)
+        for (let x = 0; x < w; x += 2) {
+          const ridge =
+            h *
+            (0.72 -
+              (0.45 * x) / w +
+              0.045 * sin(x * 0.039) +
+              0.024 * cos(x * 0.078))
+          for (let y = 0; y < h; y += 2) {
+            const d =
+              abs(ridge - y) / h +
+              0.065 * rand() +
+              0.026 * sin(x * 0.1 + y * 0.14)
+            const shade = [
+              "#3b2465",
+              "#30205a",
+              "#24194e",
+              "#1c1543",
+              "#151038",
+              "#100e30",
+            ][Math.max(0, floor(d * 16))]
+            if (shade) rect(bg, shade, x, y, 2, 2)
+          }
+        }
+        // A tilted gas giant, with its rings passing behind and in front.
+        const px = w * 0.84,
+          py = h * 0.27,
+          r = round(Math.min(w, h) * 0.066)
+        bg.save()
+        bg.translate(px, py)
+        bg.rotate(-0.34)
+        function rings(from, to) {
+          for (let i = 0; i < 180; i++) {
+            const a = from + ((to - from) * i) / 180
+            for (let j = 0; j < 3; j++)
+              rect(
+                bg,
+                ["#764da3", "#bb749e", "#553886"][j],
+                cos(a) * (r * 1.74 + j),
+                sin(a) * r * 0.3 + j,
+                2,
+                1
+              )
+          }
+        }
+        rings(PI, tau)
+        for (let y = -r; y <= r; y++) {
+          const s = Math.sqrt(r * r - y * y)
+          for (let x = -s; x <= s; x++) {
+            const stripe = floor(5 + 3 * sin(y * 0.56) + sin(x * 0.2 + y * 0.6))
+            rect(
+              bg,
+              x - y * 0.5 > r * 0.19
+                ? "#36255f"
+                : stripe < 4
+                  ? "#694285"
+                  : stripe < 7
+                    ? "#895899"
+                    : "#ae6d9f",
+              x,
+              y,
+              1,
+              1
+            )
+          }
+        }
+        rings(0, PI)
+        bg.restore()
+        for (let i = 0; i < (w * h) / 190; i++) {
+          const x = floor(rand() * w),
+            y = floor(rand() * h)
+          if (Math.hypot(x - px, y - py) < r + 3) continue
+          const bright = rand()
+          rect(
+            bg,
+            bright < 0.75 ? "#5a5490" : bright < 0.95 ? "#a89fd7" : "#fff3da",
+            x,
+            y,
+            1,
+            1
+          )
+          if (bright > 0.986) {
+            rect(bg, "#b9afe0", x - 2, y, 5, 1)
+            rect(bg, "#fff8db", x, y - 2, 1, 5)
+          }
+        }
+      }
+      const moon = document.createElement("canvas")
+      function lunarArt() {
+        moon.width = moon.height = 129
+        const c = moon.getContext("2d")
+        const craters = [
+          [-25, -28, 13],
+          [14, 12, 16],
+          [35, -19, 8],
+          [-35, 9, 6],
+          [-13, 34, 10],
+          [-4, -7, 4],
+          [6, -41, 5],
+          [34, 32, 4],
+          [-38, -12, 3],
+          [-21, 17, 3],
+          [11, 37, 3],
+          [-45, 21, 5],
+          [3, -21, 6],
+        ]
+        const palette = [
+          "#232261",
+          "#343589",
+          "#4850ae",
+          "#6179d9",
+          "#80a6f6",
+          "#a7d6ff",
+          "#d4f5ff",
+          "#fffef4",
+        ]
+        for (let y = -56; y <= 56; y++)
+          for (let x = -56; x <= 56; x++) {
+            const r = Math.hypot(x, y)
+            if (r > 56) continue
+            const z = Math.sqrt(56 * 56 - r * r)
+            let light =
+              (-0.57 * x - 0.66 * y + 0.46 * z) / 56 +
+              0.06 * sin(y * 0.57 + x * 0.2) * cos(x * 0.3)
+            for (const [u, v, s] of craters) {
+              const d = Math.hypot(x - u, (y - v) * 1.13) / s
+              if (d < 1)
+                light += d < 0.78 ? -0.33 : x - u + y - v > 0 ? 0.12 : -0.49
+            }
+            const index =
+              r > 54
+                ? light > 0
+                  ? 7
+                  : 4
+                : Math.min(
+                    7,
+                    Math.max(0, floor(light * 4.4 + 2.5 + random() * 0.25))
+                  )
+            rect(c, palette[index], x + 64, y + 64, 1, 1)
+          }
+      }
+      let audio
+      function unlock() {
+        if (!window.AudioContext || sound.ariaPressed === "true") return
+        audio ??= new AudioContext()
+        if (audio.state === "suspended") audio.resume()
+      }
+      function ping(from, to, duration, type = "triangle") {
+        if (!audio || sound.ariaPressed === "true") return
+        const osc = audio.createOscillator(),
+          gain = audio.createGain(),
+          now = audio.currentTime
+        osc.type = type
+        osc.frequency.setValueAtTime(from, now)
+        osc.frequency.exponentialRampToValueAtTime(to, now + duration)
+        gain.gain.setValueAtTime(0.09, now)
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration)
+        osc.connect(gain).connect(audio.destination)
+        osc.start()
+        osc.stop(now + duration)
+      }
+      let mode = "title",
+        cx,
+        cy,
+        scale
+      let score = 0,
+        best = 0,
+        hull = 3,
+        wave = 1,
+        combo = 0,
+        energy = 0,
+        shield = -PI / 2
+      let objects = [],
+        sparks = [],
+        messages = [],
+        keys = new Set(),
+        pointer = null
+      let next = 0,
+        sent = 0,
+        noticeTime = 0,
+        pulseRadius = 0,
+        previous = 0,
+        frame
+      const orbit = 97,
+        arc = 0.61
+      try {
+        const saved = Number(localStorage.getItem("moonward.best"))
+        if (Number.isSafeInteger(saved) && saved > 0) best = saved
+      } catch {
+        /* The session record is still available. */
+      }
+      function fit() {
+        const w = innerWidth,
+          h = innerHeight
+        if (!w || !h) return
+        const pixel = Math.max(1.15, Math.min(w, h) / 390, w / 900)
+        arena.width = sky.width = round(w / pixel)
+        arena.height = sky.height = round(h / pixel)
+        const compact = w > h && h <= 540
+        const cover = mode !== "playing"
+        cx = w * (compact && cover ? 0.745 : 0.5)
+        cy = h * (compact ? 0.5 : cover ? (h < 650 ? 0.44 : 0.455) : 0.5)
+        const diameter = compact
+          ? Math.min(h * 0.98, w * (cover ? 0.48 : 0.75))
+          : cover
+            ? Math.min(w * 0.97, h * (h < 650 ? 0.41 : 0.53))
+            : Math.min(w * 0.99, h - 128)
+        scale = diameter / 440
+        skyArt()
+        draw()
+      }
+      function drawArc(r, a, b, color, width) {
+        ctx.beginPath()
+        ctx.arc(0, 0, r, a, b)
+        ctx.strokeStyle = color
+        ctx.lineWidth = width
+        ctx.stroke()
+      }
+      function drawRock({ a, r, green, drift }) {
+        ctx.save()
+        ctx.rotate(a)
+        const colors = green
+          ? ["#106955", "#3de88c", "#c0ffbd"]
+          : ["#b32e4e", "#ff6336", "#ffb444"]
+        for (let j = 0; j < 3; j++) {
+          const length = (green ? 34 : 52) - j * 13
+          ctx.beginPath()
+          ctx.moveTo(r, -10 + j * 2)
+          ctx.lineTo(r + length, -drift * length * 0.36)
+          ctx.lineTo(r, 10 - j * 2)
+          ctx.fillStyle = colors[j]
+          ctx.fill()
+        }
+        for (let i = 0; i < 6; i++)
+          rect(
+            ctx,
+            colors[i % 3],
+            r + 14 + i * 7,
+            13 * sin(i * 31 + r * 0.08) - drift * i * 2,
+            3,
+            3
+          )
+        ctx.translate(r, 0)
+        ctx.rotate(-a)
+        if (green) {
+          disk(ctx, "#89ffb5", 0, 0, 13)
+          disk(ctx, "#125b54", 0, 0, 10)
+          rect(ctx, "#d0ffcc", -7, -2, 15, 5)
+          rect(ctx, "#d0ffcc", -2, -7, 5, 15)
+        } else {
+          disk(ctx, "#ff6734", 0, 0, 11)
+          disk(ctx, "#ffe676", -1, -1, 9)
+          disk(ctx, "#fffad4", -2, -2, 6)
+        }
+        ctx.restore()
+      }
+      function draw() {
+        const ratio = arena.width / innerWidth
+        ctx.resetTransform()
+        ctx.clearRect(0, 0, arena.width, arena.height)
+        ctx.translate(round(cx * ratio), round(cy * ratio))
+        ctx.scale(scale * ratio, scale * ratio)
+        ctx.imageSmoothingEnabled = false
+        for (let i = 0; i < 64; i++)
+          drawArc(orbit, (i * tau) / 64, (i * tau) / 64 + 0.035, "#918bd2", 2)
+        const demo = mode === "title"
+        const incoming = demo
+          ? [
+              { a: -0.82, r: 151, drift: 0 },
+              { a: 2.81, r: 178, drift: 0 },
+              { a: 0.58, r: 148, green: true, drift: 0 },
+            ]
+          : objects
+        for (const o of incoming) {
+          const a = o.target ?? o.a
+          drawArc(
+            orbit,
+            a - 0.095,
+            a + 0.095,
+            o.green ? "#80ffab" : "#ff8753",
+            5
+          )
+          drawRock(o)
+        }
+        for (let i = 0; i < 3; i++)
+          drawArc(59 + i * 4, 0, tau, ["#424093", "#303070", "#242259"][i], 4)
+        ctx.drawImage(moon, -64, -64)
+        const angle = demo ? -0.82 : shield
+        for (const [r, w, color] of [
+          [93, 17, "#165895"],
+          [96, 11, "#28bded"],
+          [100, 5, "#c4ffff"],
+          [91, 2, "#73ffff"],
+        ]) {
+          drawArc(r, angle - arc, angle + arc, color, w)
+        }
+        drawArc(100, angle - 0.15, angle + 0.15, "#ffffff", 9)
+        for (const a of [angle - arc, angle + arc, angle]) {
+          disk(ctx, "#2abdda", cos(a) * orbit, sin(a) * orbit, 6)
+          disk(ctx, "#efffff", cos(a) * orbit, sin(a) * orbit, 4)
+        }
+        if (pulseRadius) drawArc(pulseRadius, 0, tau, "#93ffef", 5)
+        for (const s of sparks) {
+          rect(ctx, s.color, s.x, s.y, s.size, s.size)
+        }
+        for (const m of messages) {
+          ctx.font = "bold 18px monospace"
+          ctx.textAlign = "center"
+          ctx.lineWidth = 4
+          ctx.strokeStyle = "#100e30"
+          ctx.strokeText(m.text, 0, m.y)
+          ctx.fillStyle = m.color
+          ctx.fillText(m.text, 0, m.y)
+        }
+      }
+      function updateHUD() {
+        byId("points").textContent = String(score).padStart(6, "0")
+        byId("wave").textContent = "WAVE " + String(wave).padStart(2, "0")
+        byId("streak").textContent = combo > 1 ? combo + " IN A ROW" : ""
+        byId("hull").ariaLabel = hull + " hits left"
+        Array.from(byId("hull").children).forEach((el, i) =>
+          el.classList.toggle("lost", i >= hull)
+        )
+        pulse.disabled = energy < 5
+        pulse.classList.toggle("ready", energy === 5)
+        byId("charge").textContent = energy === 5 ? "Fire pulse" : "Pulse"
+        pulse.ariaLabel =
+          energy === 5 ? "Fire pulse" : "Pulse " + energy + " of 5"
+        Array.from(byId("cells").children).forEach((el, i) =>
+          el.classList.toggle("full", i < energy)
+        )
+      }
+      function announce(text, seconds) {
+        byId("notice").textContent = text
+        noticeTime = seconds
+      }
+      function burst(o, color) {
+        const x = o.r * cos(o.a),
+          y = o.r * sin(o.a)
+        for (let i = 0; i < (reduced.matches ? 1 : 23); i++) {
+          const a = random() * tau,
+            v = random() * 102 + 28
+          sparks.push({
+            x,
+            y,
+            vx: cos(a) * v,
+            vy: sin(a) * v,
+            life: 0.13 + random() * 0.32,
+            size: reduced.matches ? 9 : 2 + floor(random() * 5),
+            color: i % 3 ? color : "#fff8d6",
+          })
+        }
+      }
+      function feedback(text, color) {
+        messages = [{ text, color, y: 6, life: 0.64 }]
+      }
+      function fire() {
+        if (energy < 5 || mode !== "playing") return
+        energy = 0
+        pulseRadius = reduced.matches ? 0 : 58
+        ping(580, 48, 0.45, "sawtooth")
+        const count = objects.filter((o) => !o.green).length
+        for (const o of objects) if (!o.green) burst(o, "#a6fff4")
+        objects = objects.filter((o) => o.green)
+        score += 100 * count
+        feedback(count ? "+" + 100 * count : "PULSE", "#9afffa")
+        arena.focus()
+        updateHUD()
+      }
+      function spawn() {
+        const green = wave > 1 && sent === 3
+        const target = wave === 1 && sent === 0 ? -PI / 2 : random() * tau
+        const drift =
+          wave >= 3 && sent % 3 === 1 ? (random() > 0.5 ? 1 : -1) * 0.74 : 0
+        objects.push({
+          r: 207,
+          a: target + drift,
+          target,
+          drift,
+          green,
+          missed: false,
+        })
+        sent++
+        // A close pair makes saving a pulse worthwhile. Even opposite sides are reachable with the keys.
+        next =
+          wave > 1 && sent === 6 ? 0.64 : Math.max(0.71, 1.48 - 0.105 * wave)
+      }
+      function step(dt) {
+        const left = keys.has("ArrowLeft") || keys.has("KeyA"),
+          right = keys.has("ArrowRight") || keys.has("KeyD")
+        shield += (Number(right) - Number(left)) * dt * 5
+        if (noticeTime > 0 && (noticeTime -= dt) <= 0) announce("", 0)
+        if (pulseRadius > 0 && (pulseRadius += dt * 620) > 230) pulseRadius = 0
+        next -= dt
+        if (next <= 0) {
+          if (sent < 8) spawn()
+          else if (!objects.length) {
+            wave++
+            sent = 0
+            next = 1.45
+            announce(
+              wave === 2
+                ? "WAVE 02   LET + THROUGH"
+                : "WAVE " + String(wave).padStart(2, "0"),
+              1.4
+            )
+            updateHUD()
+          }
+        }
+        for (const o of [...objects]) {
+          o.r -= dt * Math.min(113, 52 + wave * 6)
+          o.a = o.target + o.drift * Math.max(0, (o.r - orbit) / 110)
+          const delta = abs(atan2(sin(shield - o.a), cos(shield - o.a)))
+          if (o.r <= orbit && !o.missed) {
+            o.missed = true
+            if (delta <= arc + 0.055) {
+              if (o.green) {
+                feedback("BLOCKED", "#c3ffac")
+                ping(210, 105, 0.15)
+              } else {
+                combo++
+                energy = Math.min(5, energy + 1)
+                const center = delta < 0.15
+                const points =
+                  100 + Math.min(combo - 1, 10) * 10 + (center ? 50 : 0)
+                score += points
+                feedback((center ? "BULLSEYE " : "") + "+" + points, "#fffac1")
+                ping(center ? 890 : 440 + (combo % 8) * 33, 185, 0.22)
+              }
+              burst(o, o.green ? "#5cffac" : "#ffc456")
+              objects.splice(objects.indexOf(o), 1)
+              updateHUD()
+            }
+          } else if (o.r <= 62) {
+            if (o.green) {
+              const full = hull === 3
+              if (full) score += 200
+              else hull++
+              feedback(full ? "+200" : "+1 HULL", "#86ffaf")
+              ping(300, 1000, 0.32)
+            } else {
+              hull--
+              combo = 0
+              feedback("-1 HULL", "#ff9274")
+              ping(134, 27, 0.38, "sawtooth")
+            }
+            burst(o, o.green ? "#69ff99" : "#ff6b45")
+            objects.splice(objects.indexOf(o), 1)
+            updateHUD()
+            if (!hull) {
+              show("over")
+              return
+            }
+          }
+        }
+        for (const s of sparks) {
+          s.life -= dt
+          if (!reduced.matches) {
+            s.x += s.vx * dt
+            s.y += s.vy * dt
+          }
+        }
+        sparks = sparks.filter((s) => s.life > 0)
+        for (const m of messages) {
+          m.life -= dt
+          if (!reduced.matches) m.y -= dt * 19
+        }
+        messages = messages.filter((m) => m.life > 0)
+      }
+      function loop(now) {
+        const dt = Math.max(0, Math.min(0.06, (now - previous) / 1000))
+        previous = now
+        step(dt)
+        if (mode === "playing") {
+          draw()
+          frame = requestAnimationFrame(loop)
+        }
+      }
+      function show(state) {
+        cancelAnimationFrame(frame)
+        mode = state
+        keys.clear()
+        pointer = null
+        const playing = state === "playing",
+          paused = state === "paused",
+          over = state === "over"
+        byId("menu").hidden = playing
+        byId("hud").hidden =
+          pause.hidden =
+          pulse.hidden =
+          byId("notice").hidden =
+            !playing
+        title.hidden = state === "title"
+        title.textContent = paused ? "Paused" : "Moon down"
+        byId("logo").hidden = state !== "title"
+        byId("rules").hidden = over
+        byId("summary").hidden = !over
+        byId("retry").hidden = !paused
+        start.textContent = paused
+          ? "Resume"
+          : over
+            ? "Play again"
+            : "Start game"
+        if (over) {
+          best = Math.max(best, score)
+          try {
+            localStorage.setItem("moonward.best", String(best))
+          } catch {
+            /* Keep the in-memory record. */
+          }
+          byId("summary").textContent =
+            "Wave " + wave + " · " + score + " pts · Best " + best
+        }
+        fit()
+        if (playing) {
+          arena.focus()
+          previous = performance.now()
+          frame = requestAnimationFrame(loop)
+        } else start.focus()
+      }
+      function begin(restart = false) {
+        unlock()
+        if (restart || mode !== "paused") {
+          hull = 3
+          wave = 1
+          combo = energy = score = sent = pulseRadius = 0
+          shield = -PI / 2
+          objects = []
+          sparks = []
+          messages = []
+          next = 0.2
+          announce("", 0)
+        }
+        updateHUD()
+        show("playing")
+      }
+      function aim(e) {
+        if (mode !== "playing" || (pointer !== null && e.pointerId !== pointer))
+          return
+        const x = e.clientX - cx,
+          y = e.clientY - cy
+        if (Math.hypot(x, y) > 15 * scale) shield = atan2(y, x)
+      }
+      arena.onpointerdown = (e) => {
+        if (pointer !== null || mode !== "playing") return
+        pointer = e.pointerId
+        arena.setPointerCapture(pointer)
+        aim(e)
+      }
+      arena.onpointermove = (e) => {
+        if (e.pointerType === "mouse" || e.pointerId === pointer) aim(e)
+      }
+      arena.onlostpointercapture =
+        arena.onpointercancel =
+        arena.onpointerup =
+          (e) => {
+            if (pointer === e.pointerId) pointer = null
+          }
+      sound.onclick = () => {
+        sound.ariaPressed = String(sound.ariaPressed !== "true")
+        unlock()
+        ping(500, 680, 0.12)
+        if (mode === "playing") arena.focus()
+      }
+      start.onclick = () => begin()
+      pause.onclick = () => show("paused")
+      byId("retry").onclick = () => begin(true)
+      pulse.onclick = fire
+      window.onkeydown = (e) => {
+        if (e.metaKey || e.altKey || e.ctrlKey) return
+        if (e.code === "KeyP" || e.code === "Escape") {
+          if (e.repeat) return
+          if (mode === "playing") show("paused")
+          else if (mode === "paused") begin()
+        } else if (e.code === "KeyR" && !e.repeat) {
+          begin(true)
+        } else if (mode === "playing") {
+          if (e.code === "Space" && e.target === arena) {
+            e.preventDefault()
+            if (!e.repeat) fire()
+          }
+          if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD"].includes(e.code)) {
+            e.preventDefault()
+            keys.add(e.code)
+          }
+        }
+      }
+      window.onkeyup = (e) => keys.delete(e.code)
+      window.onblur = () => {
+        if (mode === "playing") show("paused")
+      }
+      document.onvisibilitychange = () => {
+        if (document.hidden) window.onblur()
+      }
+      window.onresize = fit
+      logo()
+      lunarArt()
+      fit()
+      start.focus({ preventScroll: true })
+    </script>
+  </body>
+</html>

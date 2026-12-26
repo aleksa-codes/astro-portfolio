@@ -6,8 +6,10 @@ import DoodleJump from "@/assets/games/doodle-jump.png"
 import DxBall from "@/assets/games/dx-ball.png"
 import FlappyBird from "@/assets/games/flappy-bird.png"
 import FruitNinjaFlash from "@/assets/games/fruit-ninja-flash.png"
+import LastLily from "@/assets/games/last-lily.png"
 import Minecraft from "@/assets/games/minecraft.png"
 import MiniGolf from "@/assets/games/mini-golf.png"
+import Moonward from "@/assets/games/moonward.png"
 import SunsetHoops from "@/assets/games/sunset-hoops.png"
 import WhackAMole from "@/assets/games/whack-a-mole.png"
 
@@ -52,6 +54,30 @@ export function getModelBadge(model: string): ModelBadge {
 }
 
 export const games: Game[] = [
+  {
+    slug: "moonward",
+    title: "Moonward",
+    description:
+      "Swing a shield around a tiny moon to stop meteor showers. Let repair capsules through and save your pulse for a crowded orbit.",
+    model: "GPT-6.3 Astra",
+    prompt:
+      "Build an original one-screen survival game called Moonward in one standalone HTML file. Use vanilla JavaScript, Canvas 2D, inline CSS and no external assets or libraries. Make it look like a lost 16-bit arcade cabinet. Give it a custom chunky pixel wordmark, deep indigo space, bands of violet nebula dust, a distant ringed planet, a large ice-blue cratered moon and a brilliant cyan shield sweeping around it. Draw the actual game scene behind the title. Make every impact feel good with sparks, shattering trails, a brief flash at the point of contact and short synthesized sound effects with a mute toggle.\n\nStop orange meteors by moving the curved shield to meet them on the dotted orbit. Aim instantly by pointing, tapping or dragging anywhere around the moon. Also support holding the left and right arrows or A and D to rotate. The moon can take three hits. Green repair capsules marked with a plus must slip past the shield to heal it. Warn the player where each object will cross, introduce repairs after the opening wave, and build increasingly fast randomized waves with readable gaps and occasional curving paths. Give streak bonuses and reward dead-center blocks. Five blocks charge a shockwave. Let me fire it with Space or a big on-screen button to clear all incoming rocks while sparing repairs.\n\nShow score, wave, hull and charge. Explain the rules on the start screen, pause on focus loss, offer pause, resume and restart, and show my score and local best after defeat. Handle blocked storage, cancelled input and reduced motion. Keep the simulation independent of refresh rate, stop the loop outside play and fit the entire arena and controls in a desktop or phone iframe, including portrait screens 320px wide.",
+    file: "/arcade/moonward.html",
+    image: Moonward,
+    date: "2026-12",
+  },
+  {
+    slug: "last-lily",
+    title: "Last Lily",
+    description:
+      "Every hop sinks a lily pad. Find a path to the pink lotus across 12 ponds, then try to clear them all without a hint.",
+    model: "GPT-6.3 Astra",
+    prompt:
+      "Make an original untimed puzzle game called Last Lily as a single offline HTML file with vanilla JavaScript, inline CSS and procedural art. The entire screen is an illustrated jade pond. Frame the clear water with lush overlapping leaves, reeds and small flowers. Put little orange koi below the surface and a round, expressive green frog with huge eyes on a lily pad. Use warm ivory storybook type, light catching on water, soft shadows and a lush pink lotus as the destination. I want it to feel like a picture book that I can play.\n\nThe frog can hop horizontally or vertically to the first remaining pad in that direction, even across open water. The pad it leaves sinks. Visit every pad and finish on the lotus. Make legal stops clear and keep the flower locked until the end. Starting with an easy teaching pond, give me 12 solvable, increasingly tricky layouts. Introduce double pads with two leaves that can be departed twice, and explain them when they appear. Let me tap a destination or use arrow keys or WASD. Show a proper arcing hop, a landing ripple and a tiny splash, with soft synthesized plops and a sound toggle.\n\nInclude a start screen, pond number, remaining progress, instant undo, restart and a hint that actually solves from the current position or tells me to undo if I have gone wrong. Detect dead ends. Let me revisit unlocked ponds, track which I cleared without hints, save progress locally if possible and celebrate finishing the set. Make everything legible and usable in a desktop or mobile iframe down to 320px wide. Support keyboard focus and reduced motion. Use no external assets, fonts or libraries.",
+    file: "/arcade/last-lily.html",
+    image: LastLily,
+    date: "2026-12",
+  },
   {
     slug: "minecraft",
     title: "Minecraft Clone: Little Shores",

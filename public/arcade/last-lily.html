@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Last Lily</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #0d514c;
+        color: #fff8da;
+        font:
+          600 16px/1.45 system-ui,
+          sans-serif;
+        user-select: none;
+        touch-action: manipulation;
+        text-align: center;
+        text-shadow: 0 2px 4px #00383280;
+      }
+      canvas,
+      #targets,
+      section,
+      main {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      button {
+        font: inherit;
+        font-size: 15px;
+        border: none;
+        background: #0b4c45;
+        color: inherit;
+        border-radius: 30px;
+        cursor: pointer;
+        box-shadow:
+          inset 0 0 0 1px #b6edbd66,
+          0 3px 0 #002e2e77;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+      }
+      button:focus-visible {
+        outline: 3px solid #ffdd77;
+        outline-offset: 4px;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      @media (hover: hover) {
+        button:hover:enabled {
+          background: #146258;
+        }
+        .primary:hover:enabled {
+          background: #fffdf2;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        button {
+          transition: transform 130ms cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        button:active:enabled {
+          transform: scale(0.97);
+        }
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #sound {
+        position: absolute;
+        top: max(12px, env(safe-area-inset-top));
+        right: max(12px, env(safe-area-inset-right));
+        padding: 0;
+      }
+      #sound[aria-pressed="true"] .waves,
+      #sound[aria-pressed="false"] .cross {
+        display: none;
+      }
+      .primary {
+        color: #143f35;
+        background: #fff3c9;
+        box-shadow:
+          0 4px #c9a858,
+          0 9px 16px #003c3a77;
+        padding: 0 30px;
+        min-height: 52px;
+        font-size: 17px;
+      }
+      h1,
+      h2 {
+        font:
+          bold min(20vw, 14vh)/1 Georgia,
+          serif;
+        margin: 0;
+        letter-spacing: -0.065em;
+        text-shadow:
+          0 0.04em #176054,
+          0 0.08em 0.18em #06423380;
+      }
+      h1 i {
+        color: #fbc2ba;
+      }
+      section {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        padding: max(10vh, 65px) 12px max(8vh, 24px);
+      }
+      p {
+        margin: 0 auto 20px;
+        font-size: clamp(14px, 2.1vh, 18px);
+      }
+      nav,
+      footer,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      nav {
+        position: absolute;
+        left: max(12px, env(safe-area-inset-left));
+        top: max(12px, env(safe-area-inset-top));
+      }
+      #left {
+        font-size: 15px;
+      }
+      footer {
+        position: absolute;
+        bottom: max(4vh, env(safe-area-inset-bottom));
+        width: 100%;
+        flex-direction: column;
+        gap: 16px;
+      }
+      #message {
+        font-size: clamp(14px, 2.1vh, 17px);
+        max-width: 94%;
+        text-wrap: balance;
+      }
+      #targets button {
+        position: absolute;
+        min-height: 0;
+        min-width: 0;
+        padding: 0;
+        background: none;
+        box-shadow: none;
+        border-radius: 50%;
+        translate: -50% -50%;
+      }
+      #targets button:focus-visible {
+        outline-color: white;
+      }
+      #targets button:hover {
+        background: none;
+      }
+      #panel {
+        justify-content: center;
+        gap: 22px;
+        background: #053d3ac9;
+      }
+      h2 {
+        font-size: clamp(32px, 8vmin, 62px);
+      }
+      #panel p {
+        margin: 0;
+      }
+      #levels {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+      #levels button {
+        background: #266b52;
+        border-radius: 18px;
+        flex-direction: column;
+        gap: 0;
+        width: clamp(54px, 10vmin, 74px);
+        aspect-ratio: 1;
+        padding: 0;
+        font-size: 19px;
+      }
+      #levels button:disabled {
+        background: #123834;
+      }
+      #levels small {
+        font-size: 11px;
+        color: #ffe697;
+      }
+      @media (max-width: 440px) {
+        button {
+          font-size: 14px;
+          padding: 0 11px;
+          gap: 4px;
+        }
+        .row {
+          gap: 7px;
+        }
+        #left {
+          font-size: 14px;
+        }
+        svg {
+          width: 18px;
+          height: 18px;
+        }
+      }
+      @media (max-height: 540px) and (orientation: landscape) {
+        #intro {
+          width: 46%;
+          justify-content: center;
+          gap: 6vh;
+          padding: 0 6px;
+        }
+        h1 {
+          font-size: min(10vw, 16vh);
+        }
+        p {
+          font-size: 13px;
+          margin-bottom: 10px;
+        }
+        footer {
+          width: 32%;
+          left: 1%;
+          bottom: 8vh;
+          gap: 10px;
+        }
+        .row {
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        footer button {
+          font-size: 13px;
+          min-height: 38px;
+          padding: 0 10px;
+        }
+        footer svg {
+          display: none;
+        }
+        #message {
+          font-size: 13px;
+        }
+        nav {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        #left {
+          padding-left: 8px;
+        }
+        #levels {
+          grid-template-columns: repeat(6, 1fr);
+        }
+        #panel {
+          gap: 10px;
+        }
+      }
+      @media (max-height: 570px) and (orientation: portrait) {
+        #intro {
+          padding: 60px 6px 20px;
+        }
+        p {
+          font-size: 13px;
+          margin-bottom: 12px;
+        }
+        footer {
+          bottom: 14px;
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="water" aria-hidden="true"></canvas>
+    <canvas id="pond" aria-hidden="true"></canvas>
+    <section id="intro">
+      <h1>Last <i>Lily</i></h1>
+      <div>
+        <p>
+          Hop in straight lines. Each pad sinks.<br />Save the pink lotus for
+          last.
+        </p>
+        <div class="row">
+          <button id="start" class="primary">Start pond 1</button
+          ><button id="choose" hidden>Ponds</button>
+        </div>
+      </div>
+    </section>
+    <main hidden>
+      <div id="targets"></div>
+      <nav>
+        <button id="map" aria-label="Choose pond">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z" /></svg
+          ><span id="number"></span></button
+        ><span id="left"></span>
+      </nav>
+      <footer>
+        <div id="message" role="status"></div>
+        <div class="row">
+          <button id="undo">
+            <svg viewBox="0 0 24 24">
+              <path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12" /></svg
+            >Undo
+          </button>
+          <button id="reset">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 3v7h7M3 10a9 9 0 1 1 1 7" /></svg
+            >Restart
+          </button>
+          <button id="hint">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4"
+              /></svg
+            >Hint
+          </button>
+        </div>
+      </footer>
+    </main>
+    <section id="panel" hidden>
+      <h2 tabindex="-1"></h2>
+      <p id="result"></p>
+      <div id="levels"></div>
+      <div class="row">
+        <button id="next" class="primary">Next pond</button
+        ><button id="back">Back</button>
+      </div>
+    </section>
+    <button id="sound" aria-label="Mute sound" aria-pressed="false">
+      <svg viewBox="0 0 24 24">
+        <path d="M3 9h4l5-5v16l-5-5H3Z" />
+        <path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14" />
+        <path class="cross" d="m16 9 6 6m0-6-6 6" />
+      </svg>
+    </button>
+    <script>
+      const get = (id) => document.getElementById(id)
+      const pond = get("pond"),
+        water = get("water"),
+        c = pond.getContext("2d"),
+        bg = water.getContext("2d")
+      const main = document.querySelector("main"),
+        heading = document.querySelector("h2"),
+        panel = get("panel")
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+      const { PI, cos, sin, min, max } = Math
+      const tau = 2 * PI
+      // Rows run from top to bottom. S is a single starting pad, L the locked lotus.
+      const ponds = [
+        "ooL/o../S..",
+        "..o/oSo/L.o",
+        "Lo./ooo/Soo",
+        "..oo/.Lo./o.S./o.oo",
+        ".oL./.o.S/oo.o/oo.o",
+        ".oo./.LSo/oooo/.ooo",
+        ".oL/o2o/.S.",
+        "ooo./..o./.o.L/oS2.",
+        ".o.L/2oS2/.ooo/.o..",
+        "..o.o/oo.o./...L./.oo.S/o.o.2",
+        ".oo../LS.o./o2.o./o.o.o/.o2o.",
+        ".oLoo/oo.oo/o..o2/Soo../o..2.",
+      ]
+      const names = ["Up", "Right", "Down", "Left"]
+      let records = Array(ponds.length).fill(0)
+      try {
+        const data = JSON.parse(localStorage.getItem("last-lily.ponds"))
+        if (
+          Array.isArray(data) &&
+          data.length === ponds.length &&
+          data.every((v) => [0, 1, 2].includes(v))
+        )
+          records = data
+      } catch {
+        /* Invalid or unavailable storage starts a fresh pond book. */
+      }
+      let index = max(
+          0,
+          records.findIndex((v) => !v)
+        ),
+        n,
+        pads,
+        at,
+        lotus,
+        historyStack = [],
+        moves = [],
+        hinted = false,
+        tip = -1
+      let w,
+        h,
+        compact,
+        x0,
+        y0,
+        unit,
+        animation,
+        frame,
+        screen = "intro",
+        returnTo
+      let audio
+      function wake() {
+        if (!window.AudioContext || get("sound").ariaPressed === "true") return
+        audio ??= new AudioContext()
+        if (audio.state === "suspended") audio.resume()
+      }
+      function plop(high = false) {
+        if (!audio || get("sound").ariaPressed === "true") return
+        const osc = audio.createOscillator(),
+          gain = audio.createGain(),
+          time = audio.currentTime
+        osc.frequency.setValueAtTime(high ? 510 : 330, time)
+        osc.frequency.exponentialRampToValueAtTime(
+          high ? 1160 : 710,
+          time + 0.09
+        )
+        gain.gain.setValueAtTime(0.12, time)
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.2)
+        osc.connect(gain).connect(audio.destination)
+        osc.start()
+        osc.stop(time + 0.21)
+      }
+      function oval(g, x, y, rx, ry, color, angle = 0) {
+        g.fillStyle = color
+        g.beginPath()
+        g.ellipse(x, y, rx, ry, angle, 0, tau)
+        g.fill()
+      }
+      function stroke(g, color, size) {
+        g.lineWidth = size
+        g.strokeStyle = color
+        g.stroke()
+      }
+      function ripple(g, x, y, r, color, thickness = 1.6) {
+        g.beginPath()
+        g.ellipse(x, y, r, r * 0.72, 0, 0, tau)
+        stroke(g, color, thickness)
+      }
+      function koi(x, y, size, angle) {
+        bg.save()
+        bg.translate(x, y)
+        bg.rotate(angle)
+        bg.scale(size, size)
+        bg.globalAlpha = 0.55
+        for (const sign of [-1, 1]) {
+          oval(bg, -41, sign * 6, 15, 5, "#ffd490", -sign * 0.55)
+          oval(bg, 4, sign * 12, 12, 5, "#ffe7ae", -sign * 0.6)
+        }
+        oval(bg, -12, 0, 26, 7, "#ffb354")
+        oval(bg, 4, 0, 26, 12, "#fff1bf")
+        oval(bg, 17, 1, 10, 9, "#ff752c")
+        oval(bg, -5, -4, 12, 7, "#ff8725")
+        oval(bg, -14, 4, 8, 4, "#f77828")
+        for (const sign of [-1, 1]) oval(bg, 21, sign * 6, 2, 1.7, "#402e12")
+        bg.restore()
+      }
+      function flower(g, x, y, s) {
+        g.save()
+        g.translate(x, y)
+        g.scale(s, s)
+        oval(g, 0, 6, 24, 11, "#18473e55")
+        for (let i = 0; i < 10; i++) {
+          const a = (i * PI) / 5
+          oval(g, 13 * cos(a), 10 * sin(a), 14, 6, "#f48296", a)
+          oval(g, 11 * cos(a), 8 * sin(a) - 1, 12, 5, "#ffc1c2", a)
+        }
+        for (let i = 0; i < 6; i++) {
+          const a = ((i + 0.5) * PI) / 3
+          oval(g, 8 * cos(a), 6 * sin(a) - 3, 11, 5, "#fff1dd", a)
+        }
+        oval(g, 0, -3, 8, 6, "#ffad35")
+        oval(g, -2, -5, 5, 3, "#ffe684")
+        g.restore()
+      }
+      function scenery() {
+        let seed = 221
+        function rand() {
+          seed = (seed * 16807) % 2147483647
+          return seed / 2147483647
+        }
+        const gradient = bg.createRadialGradient(
+          0.46 * w,
+          0.44 * h,
+          0,
+          0.46 * w,
+          0.44 * h,
+          max(w, h) * 0.7
+        )
+        gradient.addColorStop(0, "#389c87")
+        gradient.addColorStop(0.56, "#167b71")
+        gradient.addColorStop(1, "#073e43")
+        bg.fillStyle = gradient
+        bg.fillRect(0, 0, w, h)
+        for (let i = 0; i < 180; i++)
+          oval(
+            bg,
+            rand() * w,
+            rand() * h,
+            20 + rand() * 120,
+            1 + rand() * 13,
+            rand() < 0.55 ? "#c2eeb40a" : "#083e4f0a",
+            -0.13
+          )
+        const scale = min(w, h) / 600
+        koi(w * 0.15, h * 0.56, scale * 1.3, -1.08)
+        koi(w * 0.81, h * 0.69, scale * 1.65, 2.21)
+        koi(w * 0.88, h * 0.5, scale * 0.92, 2.35)
+        for (let i = 0; i < (w * h) / 1350; i++) {
+          const x = w * rand(),
+            y = h * rand(),
+            r = rand()
+          if (r < 0.09) ripple(bg, x, y, rand() * 13 + 3, "#b1f4cf38")
+          else oval(bg, x, y, 1 + r * 2, r * 1.5, "#ceffe553")
+        }
+        const size = min(105, max(46, min(w, h) * 0.13))
+        for (let side = 0; side < 4; side++) {
+          const length = side % 2 ? w : h
+          for (let i = 0; i < (length / size) * 6; i++) {
+            const pos = rand(),
+              depth = 1 - Math.sin(pos * PI)
+            const reach = (0.14 + depth * 0.94) * size
+            const edge = rand() * reach
+            const x = side === 0 ? edge : side === 2 ? w - edge : pos * w
+            const y = side === 1 ? edge : side === 3 ? h - edge : pos * h
+            const r = size * (0.24 + rand() * 0.45) * (0.56 + depth * 0.7)
+            const a = (side * PI) / 2 + (rand() - 0.5) * 1.9
+            const color = [
+              "#073f36",
+              "#155740",
+              "#28774a",
+              "#499549",
+              "#77ac45",
+            ][Math.floor(rand() * 5)]
+            bg.save()
+            bg.translate(x, y)
+            bg.rotate(a)
+            oval(bg, 0, 4, r, r * 0.31, "#083b3677")
+            oval(bg, 0, 0, r, r * 0.31, color)
+            oval(bg, 0, -r * 0.11, r * 0.85, r * 0.1, "#d8f37325")
+            bg.beginPath()
+            bg.moveTo(-r, 0)
+            bg.lineTo(r * 0.78, 0)
+            stroke(bg, "#e8ff8a44", 1)
+            bg.restore()
+          }
+        }
+        for (const [x, y, flip] of [
+          [0, 0.29, 1],
+          [w, 0.93, -1],
+        ]) {
+          for (let j = 0; j < 12; j++) {
+            const dx = rand() * size * 1.6,
+              dy = rand() * size * 2
+            bg.beginPath()
+            bg.moveTo(x, y * h)
+            bg.quadraticCurveTo(
+              x + flip * dx * 0.25,
+              y * h - dy * 0.65,
+              x + flip * dx,
+              y * h - dy
+            )
+            stroke(bg, j % 2 ? "#b0cf59" : "#75a844", 3)
+            if (j % 4 === 0)
+              oval(bg, x + flip * dx, y * h - dy, 4, 15, "#a96130", flip * 0.5)
+          }
+        }
+        for (const [x, y, r] of [
+          [0.055, 0.79, 0.7],
+          [0.09, 0.83, 0.44],
+          [0.92, 0.12, 0.65],
+          [0.96, 0.17, 0.42],
+          [0.2, 0.035, 0.36],
+        ])
+          flower(bg, w * x, h * y, (r * size) / 56)
+      }
+      function leaf(x, y, r, angle, light) {
+        c.save()
+        c.translate(x, y)
+        c.scale(r / 50, r / 50)
+        oval(c, 0, 9, 51, 40, "#043e4180")
+        c.scale(1, 0.81)
+        c.rotate(angle)
+        function shape() {
+          c.beginPath()
+          c.arc(0, 0, 48, 0.21, tau - 0.21)
+          c.lineTo(3, 0)
+          c.closePath()
+        }
+        c.save()
+        c.translate(sin(angle) * 5, cos(angle) * 5)
+        shape()
+        c.fillStyle = "#1b6843"
+        c.fill()
+        c.restore()
+        const gradient = c.createLinearGradient(-33, -33, 31, 32)
+        gradient.addColorStop(0, light ? "#d9eb69" : "#9cd75d")
+        gradient.addColorStop(1, light ? "#78bb44" : "#4caa53")
+        shape()
+        c.fillStyle = gradient
+        c.fill()
+        stroke(c, "#d9f39899", 1.8)
+        for (let i = 1; i < 9; i++) {
+          const a = (i * tau) / 9
+          c.beginPath()
+          c.moveTo(0, 0)
+          c.quadraticCurveTo(
+            cos(a - 0.12) * 22,
+            sin(a - 0.12) * 22,
+            cos(a) * 44,
+            sin(a) * 44
+          )
+          stroke(c, "#245a3240", 1.2)
+        }
+        for (const [u, v, s] of [
+          [-24, 14, 5],
+          [-17, 21, 2.4],
+          [21, -23, 3],
+        ]) {
+          oval(c, u, v, s, s, "#287f4a66")
+          oval(c, u - 1, v - 2, s * 0.75, s * 0.65, "#e5ffbfcc")
+        }
+        c.restore()
+      }
+      function frog(x, y, r, jump = 0) {
+        c.save()
+        c.translate(x, y)
+        c.scale(r / 50, r / 50)
+        const ink = "#164c36"
+        function body(u, v, a, b, color, angle = 0) {
+          oval(c, u, v, a, b, color, angle)
+          stroke(c, ink, 2.4)
+        }
+        oval(c, 0, 17, 34, 11, "#13553766")
+        for (const side of [-1, 1]) {
+          body(side * 25, 9 + jump * 9, 12, 16, "#62ae3a", side * 0.6)
+        }
+        body(0, 4, 27, 23, "#84cb46")
+        oval(c, 0, 10, 20, 16, "#fff4b5")
+        body(0, -10, 34, 25, "#96da4b")
+        for (const side of [-1, 1]) {
+          body(side * 19, -28, 15, 17, "#9ddd50")
+          oval(c, side * 19, -28, 11.5, 13, "#fffadc")
+          oval(c, side * 18, -27, 7.8, 9.5, "#17382e")
+          oval(c, side * 18 - 2, -31, 3.3, 3.3, "#fff")
+          oval(c, side * 24, -6, 6, 3.6, "#f5a17a")
+          oval(c, side * 4, -12, 1.3, 1.6, ink)
+          body(side * 16, 19 + jump * 6, 8, 6, "#a1dd54")
+          for (let i = -1; i <= 1; i++)
+            oval(c, side * 16 + i * 5, 22 + jump * 6, 2.7, 3.3, "#78c93f")
+        }
+        c.beginPath()
+        c.moveTo(-12, -5)
+        c.quadraticCurveTo(0, 6, 12, -5)
+        stroke(c, ink, 2.5)
+        c.restore()
+      }
+      function point(i) {
+        return [x0 + (i % n) * unit, y0 + Math.floor(i / n) * unit]
+      }
+      function fit() {
+        w = innerWidth
+        h = innerHeight
+        if (!w || !h) return
+        compact = h <= 540 && w > h
+        const dpr = min(devicePixelRatio, 2)
+        for (const g of [bg, c]) {
+          g.canvas.width = w * dpr
+          g.canvas.height = h * dpr
+          g.scale(dpr, dpr)
+        }
+        scenery()
+        if (n) {
+          unit =
+            (compact ? min(h * 0.94, w * 0.57) : min(w * 0.95, h - 204, 710)) /
+            n
+          x0 = w * (compact ? 0.63 : 0.5) - ((n - 1) * unit) / 2
+          y0 = h * 0.5 - (compact ? 0 : 24) - ((n - 1) * unit) / 2
+        }
+        draw()
+        if (screen === "play") targets()
+      }
+      function draw(now = performance.now()) {
+        c.clearRect(0, 0, w, h)
+        if (screen === "intro" || (screen === "map" && returnTo === "intro")) {
+          const x = w * (compact ? 0.71 : 0.5),
+            y = h * (compact ? 0.55 : 0.495),
+            r = min(w * 0.284, h * (compact ? 0.37 : 0.175))
+          ripple(c, x, y + 10, r * 1.28, "#d1ffda70")
+          ripple(c, x, y + 10, r * 1.37, "#d1ffda4a")
+          leaf(x, y, r, -0.43, true)
+          leaf(x + r * 0.85, y + r * 0.46, r * 0.53, 0.55, false)
+          flower(c, x + r * 0.85, y + r * 0.42, r / 58)
+          frog(x - r * 0.1, y - r * 0.16, r * 1.17)
+          return
+        }
+        const r = unit * 0.436
+        let [fx, fy] = point(at),
+          leap = 0
+        if (animation) {
+          const [u, v] = point(animation.from)
+          const elapsed = now - animation.time
+          const t = max(0, min(1, elapsed / 230))
+          leap = sin(PI * t)
+          fx = u + (fx - u) * t
+          fy = v + (fy - v) * t - leap * r * 0.82
+          if (t === 1 && !animation.landed) {
+            animation.landed = true
+            plop(at === lotus)
+          }
+          const decay = max(0, 1 - elapsed / 480)
+          if (!pads[animation.from])
+            ripple(
+              c,
+              u,
+              v,
+              r * (1.6 - decay * 0.8),
+              "rgba(214,255,225," + decay + ")"
+            )
+          if (t === 1) {
+            ripple(
+              c,
+              fx,
+              fy,
+              r * (1.54 - decay),
+              "rgba(233,255,210," + decay + ")"
+            )
+            for (let i = -1; i <= 1; i += 2)
+              oval(
+                c,
+                fx + i * r * (1.3 - decay),
+                fy - r * sin(decay * 6) * 0.65,
+                5 * decay,
+                8 * decay,
+                "#cdfff5"
+              )
+          }
+        }
+        pads.forEach((count, i) => {
+          if (!count) return
+          const [x, y] = point(i),
+            active = moves.includes(i)
+          const a = Math.sin(i * 24) * 2.8
+          if (active || i === tip) {
+            ripple(
+              c,
+              x,
+              y,
+              r * 1.09,
+              i === tip ? "#ffe955" : "#efffd5",
+              i === tip ? 5 : 2.5
+            )
+          }
+          if (count === 2) leaf(x - r * 0.1, y + r * 0.15, r, -1.5, false)
+          leaf(x, y - (count === 2 ? r * 0.12 : 0), r, a, active || at === i)
+          if (i === lotus) flower(c, x, y, r / 34)
+          if (count === 2) {
+            oval(c, x + r * 0.63, y - r * 0.5, r * 0.34, r * 0.34, "#155951")
+            c.font = "bold " + max(13, r * 0.45) + "px system-ui"
+            c.fillStyle = "#fff6c3"
+            c.textAlign = "center"
+            c.textBaseline = "middle"
+            c.fillText("2", x + r * 0.63, y - r * 0.5)
+          }
+          if (active && i !== lotus) {
+            oval(c, x, y, r * 0.15, r * 0.15, i === tip ? "#ffdf4c" : "#ffffdb")
+          }
+        })
+        frog(fx, fy - r * 0.06, r * (1 + leap * 0.18), leap)
+      }
+      function remaining() {
+        return pads.reduce((total, count) => total + count, 0) - 1
+      }
+      function stops(from, board) {
+        const result = []
+        const last = board.reduce((a, b) => a + b, 0) === 2
+        for (const [dx, dy] of [
+          [0, -1],
+          [1, 0],
+          [0, 1],
+          [-1, 0],
+        ]) {
+          let x = (from % n) + dx,
+            y = Math.floor(from / n) + dy
+          while (x >= 0 && y >= 0 && x < n && y < n && !board[x + n * y]) {
+            x += dx
+            y += dy
+          }
+          const to = x + n * y
+          result.push(
+            x < 0 || y < 0 || x >= n || y >= n || (to === lotus && !last)
+              ? -1
+              : to
+          )
+        }
+        return result
+      }
+      // Traverse the shrinking board, restoring each leaf before exploring a sibling.
+      function solve(from, board) {
+        if (from === lotus) return lotus
+        const choices = stops(from, board)
+        board[from]--
+        const next = choices.find(
+          (to) => to !== -1 && solve(to, board) !== undefined
+        )
+        board[from]++
+        return next
+      }
+      function targets() {
+        const buttons = []
+        for (const [dir, to] of moves.entries()) {
+          if (to < 0) continue
+          const [x, y] = point(to)
+          const button = document.createElement("button")
+          button.style.left = x + "px"
+          button.style.top = y + "px"
+          button.style.width = button.style.height = unit * 0.96 + "px"
+          button.ariaLabel =
+            "Hop " +
+            names[dir].toLowerCase() +
+            (to === lotus
+              ? " to lotus"
+              : pads[to] === 2
+                ? " to double pad"
+                : "")
+          button.onclick = () => hop(to)
+          buttons.push(button)
+        }
+        get("targets").replaceChildren(...buttons)
+      }
+      function refresh() {
+        tip = -1
+        moves = stops(at, pads)
+        get("number").textContent = "Pond " + (index + 1) + " / " + ponds.length
+        get("left").textContent =
+          remaining() === 1 ? "Last hop" : remaining() + " hops left"
+        get("undo").disabled = !historyStack.length
+        const message = get("message")
+        if (!moves.some((i) => i >= 0))
+          message.textContent = "No way out. Undo a hop or restart."
+        else if (remaining() === 1)
+          message.textContent = "The lotus is open. Hop in!"
+        else if (index === 0)
+          message.textContent = "Tap a ringed pad or use the arrow keys."
+        else if (index === 1)
+          message.textContent = "Hop across water to the first pad in line."
+        else if (pads.includes(2))
+          message.textContent = "Pads marked 2 stay up for a second visit."
+        else message.textContent = "Sink every pad before the pink lotus."
+        targets()
+        draw()
+      }
+      function stopHop() {
+        cancelAnimationFrame(frame)
+        animation = null
+      }
+      function play(i) {
+        wake()
+        stopHop()
+        screen = "play"
+        index = i
+        const layout = ponds[i].replaceAll("/", "")
+        at = layout.indexOf("S")
+        lotus = layout.indexOf("L")
+        n = Math.sqrt(layout.length)
+        pads = Array.from(layout, (v) => (v === "." ? 0 : v === "2" ? 2 : 1))
+        historyStack = []
+        hinted = false
+        moves = []
+        get("intro").hidden = panel.hidden = true
+        main.hidden = false
+        fit()
+        refresh()
+      }
+      function finish() {
+        stopHop()
+        draw()
+        records[index] = max(records[index], hinted ? 1 : 2)
+        try {
+          localStorage.setItem("last-lily.ponds", JSON.stringify(records))
+        } catch {
+          /* Keep progress for this session. */
+        }
+        screen = "won"
+        main.hidden = true
+        panel.hidden = false
+        const last = index === ponds.length - 1
+        const clean = records.filter((v) => v === 2).length
+        heading.textContent = last
+          ? "All 12 ponds clear!"
+          : "Pond " + (index + 1) + " clear!"
+        get("result").textContent = last
+          ? clean + " of 12 solved without hints."
+          : hinted
+            ? "Try again without a hint."
+            : "Solved without a hint."
+        get("levels").hidden = true
+        get("next").textContent = last ? "Choose pond" : "Next pond"
+        get("back").textContent = "Replay"
+        get("next").focus()
+      }
+      function animate(now) {
+        draw(now)
+        if (now - animation.time < 460) {
+          frame = requestAnimationFrame(animate)
+          return
+        }
+        stopHop()
+        if (at === lotus) finish()
+        else draw()
+      }
+      function hop(to) {
+        if (screen !== "play" || to < 0 || !moves.includes(to) || at === lotus)
+          return
+        wake()
+        stopHop()
+        const from = at
+        historyStack.push(from)
+        pads[from]--
+        at = to
+        if (!reduced.matches)
+          animation = { from, time: performance.now(), landed: false }
+        if (at !== lotus) refresh()
+        else {
+          moves = []
+          targets()
+          get("message").textContent = "Home!"
+          get("left").textContent = "0 hops left"
+        }
+        if (animation) frame = requestAnimationFrame(animate)
+        else {
+          plop(at === lotus)
+          if (at === lotus) finish()
+        }
+      }
+      function undo() {
+        if (!historyStack.length || screen !== "play") return
+        stopHop()
+        at = historyStack.pop()
+        pads[at]++
+        refresh()
+      }
+      function hint() {
+        if (screen !== "play" || at === lotus) return
+        hinted = true
+        tip = solve(at, [...pads]) ?? -1
+        get("message").textContent =
+          tip === -1
+            ? "No route from here. Undo your last hop."
+            : "Hop " +
+              names[moves.indexOf(tip)].toLowerCase() +
+              " to the gold ring."
+        draw()
+      }
+      function choose() {
+        if (at === lotus && screen === "play") return
+        stopHop()
+        returnTo = screen
+        screen = "map"
+        main.hidden = get("intro").hidden = true
+        panel.hidden = false
+        get("levels").hidden = false
+        heading.textContent = "Choose a pond"
+        get("result").textContent =
+          records.filter((v) => v === 2).length + " of 12 solved without hints."
+        get("next").hidden = true
+        get("back").textContent = "Back"
+        const buttons = records.map((v, i) => {
+          const button = document.createElement("button")
+          button.disabled = i > 0 && !records[i - 1]
+          button.textContent = String(i + 1)
+          const label = document.createElement("small")
+          label.textContent =
+            ["", "Clear", "No hint"][v] || (button.disabled ? "Locked" : "Play")
+          button.append(label)
+          button.onclick = () => {
+            get("next").hidden = false
+            play(i)
+          }
+          return button
+        })
+        get("levels").replaceChildren(...buttons)
+        buttons[index].focus()
+      }
+      get("back").onclick = () => {
+        if (screen === "won") {
+          play(index)
+          return
+        }
+        get("next").hidden = false
+        screen = returnTo
+        panel.hidden = true
+        if (screen === "play") {
+          main.hidden = false
+          refresh()
+          get("map").focus()
+        } else if (screen === "intro") {
+          get("intro").hidden = false
+          get("choose").focus()
+        } else finish()
+      }
+      get("next").onclick = () =>
+        index === ponds.length - 1 ? choose() : play(index + 1)
+      get("map").onclick = get("choose").onclick = choose
+      get("start").onclick = () => play(index)
+      get("start").textContent = records.some(Boolean)
+        ? "Play pond " + (index + 1)
+        : "Start pond 1"
+      get("choose").hidden = !records.some(Boolean)
+      get("undo").onclick = undo
+      get("reset").onclick = () => play(index)
+      get("hint").onclick = hint
+      get("sound").onclick = () => {
+        const button = get("sound")
+        button.ariaPressed = String(button.ariaPressed !== "true")
+        wake()
+        plop()
+      }
+      window.onkeydown = (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+        if (screen === "map" && e.key === "Escape") {
+          get("back").click()
+          return
+        }
+        if (screen !== "play") return
+        const dir = [
+          "ArrowUp",
+          "ArrowRight",
+          "ArrowDown",
+          "ArrowLeft",
+          "KeyW",
+          "KeyD",
+          "KeyS",
+          "KeyA",
+        ].indexOf(e.code)
+        if (dir !== -1) {
+          e.preventDefault()
+          hop(moves[dir % 4])
+        }
+        if (e.code === "KeyZ" || e.code === "Backspace") {
+          e.preventDefault()
+          undo()
+        }
+        if (e.code === "KeyR") play(index)
+        if (e.code === "KeyH") hint()
+      }
+      window.onresize = fit
+      fit()
+      get("start").focus({ preventScroll: true })
+    </script>
+  </body>
+</html>
